@@ -266,6 +266,9 @@ html{-webkit-text-size-adjust:100%}
 .alert .ac{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .alert .ac button{border:0;border-radius:999px;min-height:36px;padding:6px 14px;font-size:14px;font-weight:600;background:var(--blue);color:#141619}
 .alert .ac button.l{background:var(--card2);color:var(--ink)}
+.seg3{grid-template-columns:repeat(3,1fr);margin:6px 0 4px}
+.seg3 button{font-size:14px;min-height:36px;color:var(--mute)}
+.seg3 button[aria-pressed=true]{color:var(--ink)}
 .tagfx{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--sep);border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:1px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -367,6 +370,7 @@ html{-webkit-text-size-adjust:100%}
 
  <section>
   <div class="lh"><h2>Movimientos</h2><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar" aria-label="Buscar movimientos"></label></div>
+  <div class="seg seg3" id="ord" role="group" aria-label="Ordenar movimientos"><button type="button" data-o="f" aria-pressed="true">Por fecha</button><button type="button" data-o="d" aria-pressed="false">Mayor a menor</button><button type="button" data-o="a" aria-pressed="false">Menor a mayor</button></div>
   <div id="list"><p class="empty">Cargando…</p></div>
  </section>
  <p class="note" id="store"></p>
@@ -498,6 +502,7 @@ const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dstr(new Date());
 const ymOf=s=>s.slice(0,7);
 
+let ord='f';try{ord=localStorage.getItem('misgastos.ord')||'f'}catch(e){}
 let movs=new Map(),cfg={cur:'COP',base:0,pres:{},sd:false},ready=false,view=ymOf(today()),q='';
 let fmtC={};
 const fmt=v=>{const c=cfg.cur||'COP';fmtC[c]??=new Intl.NumberFormat(LOC[c]||'es',{style:'currency',currency:c,maximumFractionDigits:DEC0.has(c)?0:2,minimumFractionDigits:0});return fmtC[c].format(v)};
@@ -682,10 +687,14 @@ function render(){
  /* movimientos */
  const ql=q.trim().toLowerCase();
  const vis=items.filter(x=>!ql||(x.n||'').toLowerCase().includes(ql)||(CAT[x.c]?.[1]||'').toLowerCase().includes(ql)||String(x.m).includes(ql.replace(/\D/g,'')||'§'))
-  .sort((a,b)=>b.f.localeCompare(a.f)||b.ts-a.ts);
+  .sort((a,b)=>ord==='d'?b.m-a.m||b.f.localeCompare(a.f):ord==='a'?a.m-b.m||b.f.localeCompare(a.f):b.f.localeCompare(a.f)||b.ts-a.ts);
+ document.querySelectorAll('#ord button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===ord));
  const groups=[];vis.forEach(x=>{const g=groups.at(-1);if(g&&g.f===x.f)g.l.push(x);else groups.push({f:x.f,l:[x]})});
  const yest=dstr(new Date(Date.now()-864e5));
  const dayName=f=>{if(f===tdy)return'Hoy';if(f===yest)return'Ayer';const[a,b,c]=f.split('-').map(Number);const s=new Date(a,b-1,c).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'});return s[0].toUpperCase()+s.slice(1)};
+const row=(x,withDate)=>{const k=CAT[x.c]||CAT.otros;const sub=[withDate?(+x.f.slice(8))+' '+MES[+x.f.slice(5,7)-1].toLowerCase():'',x.n].filter(Boolean).join(' · ');
+  return `<button class="mv" data-id="${esc(x.id)}">${icon(x.c)}<span class="t"><b>${esc(k[1])}${x.fx?'<span class="tagfx">fijo</span>':''}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="amt${x.t==='i'?' in':''}">${x.t==='i'?'+':'−'}${esc(fmt(x.m))}</span></button>`};
+ if(ord!=='f'&&vis.length){$('list').innerHTML=`<div class="dh"><span>${ord==='d'?'De mayor a menor':'De menor a mayor'}</span><span>${plural(vis.length,'movimiento','movimientos')}</span></div><div class="grp">${vis.map(x=>row(x,true)).join('')}</div>`;return}
  $('list').innerHTML=groups.length?groups.map(g=>{const tg=g.l.filter(x=>x.t==='g').reduce((a,x)=>a+x.m,0);
   return `<div class="dh"><span>${esc(dayName(g.f))}</span><span>${tg?'−'+esc(fmt(tg)):''}</span></div><div class="grp">`+g.l.map(x=>{const k=CAT[x.c]||CAT.otros;
    return `<button class="mv" data-id="${esc(x.id)}">${icon(x.c)}<span class="t"><b>${esc(k[1])}${x.fx?'<span class="tagfx">fijo</span>':''}</b>${x.n?`<small>${esc(x.n)}</small>`:''}</span><span class="amt${x.t==='i'?' in':''}">${x.t==='i'?'+':'−'}${esc(fmt(x.m))}</span></button>`}).join('')+'</div>'}).join('')
@@ -720,6 +729,7 @@ $('frm').addEventListener('submit',e=>{e.preventDefault();
 $('fDel').onclick=()=>{const o=edit;closeSheet($('dlg'));delMov(o.id);toast('Movimiento eliminado',()=>saveMov(o))};
 $('list').addEventListener('click',e=>{const b=e.target.closest('.mv');if(b&&movs.has(b.dataset.id))openMov(null,movs.get(b.dataset.id))});
 $('q').addEventListener('input',e=>{q=e.target.value;render()});
+$('ord').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;ord=b.dataset.o;try{localStorage.setItem('misgastos.ord',ord)}catch(e){}render()});
 
 /* ---------- presupuesto diario: modo ---------- */
 $('dAll').onclick=()=>{if(cfg.sd){cfg.sd=false;saveCfg()}};
