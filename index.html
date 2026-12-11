@@ -325,18 +325,24 @@ input:focus,select:focus,textarea:focus{outline:2px solid #0070f3!important;outl
 #fM:focus{outline:0!important;border-bottom-color:#0070f3!important}
 dialog h2{font-size:20px!important;font-weight:600!important;color:var(--ink)!important;letter-spacing:-.02em!important}
 .donut circle:nth-of-type(2){stroke:#0070f3}.donut circle:nth-of-type(3){stroke:#3291ff}.donut circle:nth-of-type(4){stroke:#52a9ff}.donut circle:nth-of-type(5){stroke:#79bcff}.donut circle:nth-of-type(6){stroke:#a8d4ff}.donut circle:nth-of-type(7){stroke:#d3e9ff}.donut circle:nth-of-type(8){stroke:#e8f3ff}.donut circle:nth-of-type(9){stroke:#f2f8ff}
+.brand{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:6px 2px 2px}
+.brand img{justify-self:start;margin-inline-start:2px;width:32px;height:32px;border-radius:8px;box-shadow:0 0 0 1px var(--sep)}
+.brand .ib{justify-self:end}
+.brand span{text-align:center;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.top{display:flex!important;justify-content:center}
+.top .month{justify-self:center;margin:0!important}
 </style>
 </head>
 <body>
 <header class="band">
  <div class="wrap">
+  <div class="brand"><img src="icon-192.png" alt="" width="32" height="32"><span>Mis gastos</span><button class="ib" id="cfg" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
   <div class="top">
    <div class="month">
     <button class="ib" id="prev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
     <h1 id="mes">Este mes</h1>
     <button class="ib" id="next" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
    </div>
-   <button class="ib" id="cfg" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </div>
   <div data-tab="inicio">
    <p class="lbl">Plata disponible</p>
