@@ -331,6 +331,15 @@ dialog h2{font-size:20px!important;font-weight:600!important;color:var(--ink)!im
 .brand span{text-align:center;font-weight:600;font-size:21px;letter-spacing:-.02em}
 .top{display:flex!important;justify-content:center}
 .top .month{justify-self:center;margin:0!important}
+.ptot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.ptot div{border:1px solid var(--sep);border-radius:12px;padding:12px 14px;background:var(--card)}
+.ptot small{display:block;color:var(--mute);font-size:13px}
+.ptot b{display:block;font:600 22px var(--mono);letter-spacing:-.03em;margin-top:2px}
+#prIn{color:var(--green)}#prOut{color:var(--orange)}
+.prc .ac .num{color:var(--ink)!important}.prc.in .ac .num{color:var(--green)!important}.prc.out .ac .num{color:var(--orange)!important}
+.prc .meter span{background:var(--green)!important}.prc.out .meter span{background:var(--orange)!important}
+.saldados{margin:4px 0 10px;color:var(--mute);font-size:14px}.saldados summary{cursor:pointer;padding:8px 2px;min-height:44px;display:flex;align-items:center}
+.saldados .ahc{opacity:.6}
 </style>
 </head>
 <body>
@@ -350,7 +359,7 @@ dialog h2{font-size:20px!important;font-weight:600!important;color:var(--ink)!im
    <p id="msg">Cargando tus datos…</p>
   </div>
   <h1 class="pt" data-tab="movs">Movimientos</h1>
-  <h1 class="pt" data-tab="ahorros">Fijos y ahorros</h1>
+  <h1 class="pt" data-tab="ahorros">Ahorros y préstamos</h1>
   <h1 class="pt" data-tab="resumen">Resumen</h1>
  </div>
 </header>
@@ -402,6 +411,13 @@ dialog h2{font-size:20px!important;font-weight:600!important;color:var(--ink)!im
   <div class="fxh" id="ahh"></div>
   <div id="ahList"></div>
   <div class="grp"><button class="fxadd" id="ahAdd" style="border-top:0">+ Crear ahorro mensual</button></div>
+ </section>
+
+ <section id="presS" data-tab="ahorros">
+  <h2>Préstamos</h2>
+  <div class="ptot"><div><small>Me deben</small><b id="prIn">$ 0</b></div><div><small>Debo</small><b id="prOut">$ 0</b></div></div>
+  <div id="prList"></div>
+  <div class="grp"><button class="fxadd" id="prAdd" style="border-top:0">+ Registrar préstamo</button></div>
  </section>
 
  <section id="hoyS" data-tab="inicio">
@@ -512,6 +528,27 @@ dialog h2{font-size:20px!important;font-weight:600!important;color:var(--ink)!im
   <div class="cdl" id="cdL"></div>
   <p class="legend" id="cdLeg">Toca un gasto para editarlo.</p>
   <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="cdX">Cerrar</button></div>
+ </form>
+</dialog>
+
+<dialog id="prD" aria-labelledby="prT">
+ <form id="prF" novalidate>
+  <div class="grab"></div>
+  <h2 id="prT" tabindex="-1" autofocus>Nuevo préstamo</h2>
+  <div class="seg" role="group" aria-label="Tipo de préstamo"><button type="button" id="prT1" aria-pressed="true">Yo presté</button><button type="button" id="prT2" aria-pressed="false">Me prestaron</button></div>
+  <label class="fl"><span id="prPL">¿A quién?</span><input id="prP" maxlength="40" autocomplete="off" placeholder="Nombre"></label>
+  <div class="f2">
+   <label class="fl">Monto<input id="prM" inputmode="decimal" placeholder="$ 0"></label>
+   <label class="fl">Fecha<input id="prFe" type="date"></label>
+  </div>
+  <label class="fl">Nota (opcional)<input id="prN" maxlength="60" autocomplete="off" placeholder="Ej. para el arriendo"></label>
+  <p class="err" id="prErr"></p>
+  <div id="prAb" class="fl" hidden><span id="prAbL">Abonos</span>
+   <div class="f2"><input id="abM" inputmode="decimal" placeholder="$ 0" aria-label="Monto del abono"><input id="abF" type="date" aria-label="Fecha del abono"></div>
+   <div class="acts" style="flex-wrap:wrap"><button type="button" class="btn ghost" id="abOk">Registrar abono</button><button type="button" class="btn ghost" id="abAll">Marcar como pagado</button></div>
+   <div class="usos" id="abList"></div>
+  </div>
+  <div class="acts"><button type="button" class="btn del" id="prDel" hidden>Eliminar</button><span class="sp"></span><button type="button" class="btn ghost" id="prX">Cancelar</button><button class="btn acc">Guardar</button></div>
  </form>
 </dialog>
 
@@ -631,6 +668,11 @@ function drawAlerts(){const out=[];const tdy=today();
  const b1=$('aBk');if(b1)b1.onclick=saveBackup;const b2=$('aSn');if(b2)b2.onclick=()=>{bkSet({snooze:Date.now()+2*864e5});render()}}
 const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
+/* ---------- préstamos ---------- */
+const prPaid=x=>(x.abonos||[]).reduce((a,b)=>a+b.m,0);
+const prPend=x=>Math.max(0,x.m-prPaid(x));
+function loanNet(ym){let n=0;for(const x of (cfg.prestamos||[])){const sg=x.tipo==='dado'?-1:1;if(x.f.startsWith(ym))n+=sg*x.m;for(const a of (x.abonos||[]))if(a.f.startsWith(ym))n-=sg*a.m}return n}
+
 /* ---------- pantalla ---------- */
 function render(){
  const tdy=today(),curYm=ymOf(tdy);
@@ -644,7 +686,8 @@ function render(){
  const gas=gasDia.reduce((a,x)=>a+x.m,0)+fxTot;
  const ing=items.filter(x=>x.t==='i').reduce((a,x)=>a+x.m,0);
  const AH=metasOf(view),ahoTot=AH.reduce((a,x)=>a+x.m,0);
- const pres=presOf(view),total=pres+ing,disp=total-gas-ahoTot;
+ const lnet=loanNet(view);
+ const pres=presOf(view),total=pres+ing,disp=total-gas-ahoTot+lnet;
  const[y,m]=view.split('-').map(Number),nd=new Date(y,m,0).getDate();
  const isCur=view===curYm,past=view<curYm,dNow=isCur?new Date().getDate():past?nd:0;
  const from=isCur?dNow:1;
@@ -676,6 +719,7 @@ function render(){
  else if(isCur)msg=libre>0?`Vas bien si gastas máximo ${fmt(libre/Math.max(rem,1))} por día${sd?' (sin domingos)':''}.`:disp===0?'Ya usaste toda la plata del mes.':`Te pasaste por ${fmt(-disp)}. Toca frenar los gastos.`;
  else if(past)msg=disp>=0?`Terminaste el mes con ${fmt(disp)} de sobra.`:`Gastaste ${fmt(-disp)} más de la plata que tenías.`;
  else msg=(fxTot||ahoTot)?`Tendrás ${fmt(total-fxTot-ahoTot)} para el día a día, ya descontados ${[fxTot?fmt(fxTot)+' de fijos':'',ahoTot?fmt(ahoTot)+' de ahorro':''].filter(Boolean).join(' y ')}.`:`Tendrás ${fmt(total)} para gastar este mes.`;
+ if(lnet)msg+=` Incluye préstamos: ${lnet>0?'+':'−'}${fmt(Math.abs(lnet))}.`;
  $('msg').textContent=msg;
  $('setup').hidden=!(pres===0&&ing===0&&!past);
  $('setupT').textContent=isCur?'¿Con cuánta plata cuentas este mes?':`¿Con cuánta plata cuentas en ${monthLabel(view).toLowerCase()}?`;
@@ -731,6 +775,18 @@ function render(){
   ${a.meta?`<div class="meter"><span style="width:${Math.min(100,Math.max(0,ac)/a.meta*100)}%"></span></div>`:''}</button>`}).join('');
 
  drawAlerts();
+
+ /* préstamos */
+ {const L=(cfg.prestamos||[]).slice().sort((a,b)=>b.f.localeCompare(a.f));
+  const inT=L.filter(x=>x.tipo==='dado').reduce((a,x)=>a+prPend(x),0),outT=L.filter(x=>x.tipo!=='dado').reduce((a,x)=>a+prPend(x),0);
+  $('prIn').textContent=fmt(inT);$('prOut').textContent=fmt(outT);
+  const card=x=>{const pend=prPend(x),paid=prPaid(x),dado=x.tipo==='dado';
+   return `<button class="ahc prc ${dado?'in':'out'}" data-pr="${esc(x.id)}"><div class="hd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${dado?'M7 17L17 7M9 7h8v8':'M17 7L7 17M15 17H7V9'}"/></svg></span><span class="t"><b>${esc(x.p)}</b><small>${dado?'Le prestaste':'Te prestó'} ${esc(fmt(x.m))} · ${esc(fdate(x.f))}${x.n?' · '+esc(x.n):''}</small></span></div>
+   <div class="ac"><span class="num">${pend?esc(fmt(pend)):'Saldado ✓'}</span><span>${pend?(dado?'te debe':'le debes')+(paid?' · abonado '+esc(fmt(paid)):''):''}</span></div>
+   ${paid&&pend?`<div class="meter"><span style="width:${paid/x.m*100}%"></span></div>`:''}</button>`};
+  const act=L.filter(x=>prPend(x)>0),done=L.filter(x=>!prPend(x));
+  $('prList').innerHTML=(act.length?act.map(card).join(''):'<p class="legend" style="margin:0 2px 10px">Lleva la cuenta de la plata que prestas o que te prestan, con sus abonos. No cuenta como gasto ni como ingreso.</p>')
+   +(done.length?`<details class="saldados"><summary>Saldados (${done.length})</summary>${done.map(card).join('')}</details>`:'');}
 
  /* resumen del año */
  const yr=view.slice(0,4);let ytot=0,ncl=0,rows=[],ymx=1;
@@ -855,6 +911,32 @@ $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if
 $('cdX').onclick=()=>closeSheet($('catD'));
 $('cdL').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b||!movs.has(b.dataset.mv))return;const o=movs.get(b.dataset.mv);
  const d=$('catD');d.close();openMov(null,o)});
+
+/* ---------- préstamos: menú ---------- */
+let prEdit=null,prTipo='dado';
+function prSetTipo(t){prTipo=t;$('prT1').setAttribute('aria-pressed',t==='dado');$('prT2').setAttribute('aria-pressed',t!=='dado');$('prPL').textContent=t==='dado'?'¿A quién le prestaste?':'¿Quién te prestó?';$('prAbL').textContent=t==='dado'?'Abonos que te han hecho':'Abonos que has hecho'}
+function drawAb(){const x=prEdit;if(!x)return;$('abList').innerHTML=(x.abonos||[]).map((a,i)=>`<div class="uso"><span>${esc(fdate(a.f))}</span><b>${esc(fmt(a.m))}</b><button type="button" data-ab="${i}" aria-label="Quitar abono">×</button></div>`).join('')+`<div class="legend" style="margin:2px 2px 0">Falta: <b style="color:var(--ink)">${esc(fmt(prPend(x)))}</b> de ${esc(fmt(x.m))}</div>`}
+function openPr(x){prEdit=x?{...x,abonos:(x.abonos||[]).slice()}:null;prSetTipo(x?.tipo||'dado');$('prT').textContent=x?(x.tipo==='dado'?'Préstamo a ':'Préstamo de ')+x.p:'Nuevo préstamo';
+ $('prP').value=x?.p||'';$('prM').value=mval(x?.m);$('prFe').value=x?.f||today();$('prN').value=x?.n||'';$('prErr').textContent='';
+ $('prDel').hidden=!x;$('prAb').hidden=!x;$('abM').value='';$('abF').value=today();drawAb();openSheet($('prD'))}
+const prSave=()=>{cfg.prestamos=(cfg.prestamos||[]).map(y=>y.id===prEdit.id?{...y,abonos:prEdit.abonos.slice()}:y);saveCfg();drawAb()};
+liveFmt($('prM'));liveFmt($('abM'));
+$('prT1').onclick=()=>prSetTipo('dado');$('prT2').onclick=()=>prSetTipo('recibido');
+$('prAdd').onclick=()=>openPr();$('prX').onclick=()=>closeSheet($('prD'));
+$('prList').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(!b)return;const x=(cfg.prestamos||[]).find(y=>y.id===b.dataset.pr);if(x)openPr(x)});
+$('abOk').onclick=()=>{const m=parse($('abM').value),pend=prPend(prEdit);if(!(m>0)){$('prErr').textContent='Escribe el monto del abono.';return}
+ if(m>pend){$('prErr').textContent='El abono es mayor a lo que falta ('+fmt(pend)+').';return}
+ prEdit.abonos.push({m,f:$('abF').value||today()});$('abM').value='';$('prErr').textContent='';prSave();toast(prPend(prEdit)?'Abono registrado':'¡Préstamo saldado!')};
+$('abAll').onclick=()=>{const pend=prPend(prEdit);if(!pend){toast('Ya está saldado');return}prEdit.abonos.push({m:pend,f:$('abF').value||today()});prSave();toast('¡Préstamo saldado!')};
+$('abList').addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(!b)return;prEdit.abonos.splice(+b.dataset.ab,1);prSave()});
+$('prF').addEventListener('submit',e=>{e.preventDefault();
+ const p=$('prP').value.trim(),m=parse($('prM').value),f=$('prFe').value||today(),n=$('prN').value.trim();
+ if(!p){$('prErr').textContent='Escribe el nombre de la persona.';return}
+ if(!(m>0)){$('prErr').textContent='Escribe el monto.';return}
+ if(prEdit&&m<prPaid(prEdit)){$('prErr').textContent='El monto no puede ser menor a lo ya abonado.';return}
+ const o={id:prEdit?.id||'p'+Date.now().toString(36),tipo:prTipo,p,m,f,abonos:prEdit?.abonos||[]};if(n)o.n=n;
+ cfg.prestamos=(cfg.prestamos||[]).filter(y=>y.id!==o.id).concat(o);closeSheet($('prD'));saveCfg();toast(prEdit?'Préstamo actualizado':'Préstamo registrado')});
+$('prDel').onclick=()=>{const old=(cfg.prestamos||[]).slice(),id=prEdit.id;cfg.prestamos=old.filter(y=>y.id!==id);closeSheet($('prD'));saveCfg();toast('Préstamo eliminado',()=>{cfg.prestamos=old;saveCfg()})};
 
 /* ---------- ahorros: menú ---------- */
 let ahEdit=null;
