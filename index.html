@@ -384,6 +384,16 @@ dialog.closing{animation:shDown2 .26s var(--ease-drawer) forwards!important}
 .pt{letter-spacing:-.03em!important;font-family:var(--disp)}
 h2{color:#c9ced6!important;font-weight:600!important;font-size:15px!important}
 @media(prefers-reduced-motion:reduce){.fab2,.mini,.ribbon i{transition:none!important}dialog[open],dialog.closing{animation-duration:.01s!important}}
+.catset{display:grid;gap:6px;margin-top:4px}
+.catrow{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 8px;border:1px solid var(--sep);border-radius:12px;color:var(--ink);font-size:16px;min-height:52px}
+.catrow .n{flex:1}.catrow.off .n,.catrow.off .ic{opacity:.4}
+.catrow button{border:0;background:var(--card2);color:var(--ink);border-radius:999px;min-height:36px;padding:0 12px;font-size:14px;font-weight:600}
+.catrow button.del{background:transparent;color:var(--red);font-size:20px;padding:0 10px}
+.catnew{display:grid;gap:8px;margin-top:8px}
+.icpick{display:flex;flex-wrap:wrap;gap:6px}
+.icpick button{width:44px;height:44px;border-radius:10px;border:1px solid var(--sep);background:#000;color:#cfd6e0;display:grid;place-items:center}
+.icpick button svg{width:20px;height:20px}
+.icpick button[aria-checked=true]{border-color:#0a84ff;background:rgb(10 132 255/.15);color:#fff}
 </style>
 </head>
 <body>
@@ -606,6 +616,11 @@ h2{color:#c9ced6!important;font-weight:600!important;font-size:15px!important}
   <label class="fl">Moneda<select id="sCur">
    <option value="COP">Peso colombiano (COP)</option><option value="MXN">Peso mexicano (MXN)</option><option value="ARS">Peso argentino (ARS)</option><option value="CLP">Peso chileno (CLP)</option><option value="PEN">Sol peruano (PEN)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option>
   </select></label>
+  <div class="fl">Categorías de gastos
+   <div class="catset" id="catSet"></div>
+   <div class="catnew"><input id="ncN" maxlength="20" autocomplete="off" placeholder="Nueva categoría, ej. Mascotas" aria-label="Nombre de la nueva categoría"><div class="icpick" id="ncI" role="radiogroup" aria-label="Ícono"></div><button type="button" class="btn ghost" id="ncOk">Agregar categoría</button></div>
+   <span class="legend" style="margin:0">Ocultar una categoría no borra tus gastos anteriores: siguen apareciendo con su nombre.</span>
+  </div>
   <div class="fl" hidden>Color de los recuadros<div class="sw" id="sCol" role="radiogroup" aria-label="Color de los recuadros"></div></div>
   <div class="acts" style="flex-wrap:wrap"><button type="button" class="btn ghost" id="sCsv">Copiar para Excel (CSV)</button><button type="button" class="btn ghost" id="sBk">Copiar respaldo</button><button type="button" class="btn ghost" id="sRs">Restaurar respaldo</button></div>
   <div class="acts" style="flex-wrap:wrap"><button type="button" class="btn acc" id="sSave">Guardar respaldo en Archivos</button><label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">Cargar respaldo desde archivo<input type="file" id="sFile" accept=".json,application/json,text/plain" hidden></label></div>
@@ -623,6 +638,18 @@ h2{color:#c9ced6!important;font-weight:600!important;font-size:15px!important}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICX={mascota:'M12 12c-2.5 0-5 3-5 5.2C7 19 8.3 20 10 20c.8 0 1.3-.4 2-.4s1.2.4 2 .4c1.7 0 3-1 3-2.8 0-2.2-2.5-5.2-5-5.2zM5.5 10.5a1.6 2 0 1 0 .01 0M9.5 6.5a1.6 2 0 1 0 .01 0M14.5 6.5a1.6 2 0 1 0 .01 0M18.5 10.5a1.6 2 0 1 0 .01 0',
+ estudio:'M2 9l10-5 10 5-10 5zM6 11v5c2 2 10 2 12 0v-5M22 9v6',
+ ropa:'M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3c-1 2-2 3-4 3s-3-1-4-3z',
+ tecnologia:'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',
+ viaje:'M2 16l20-8-6 12-3-5zM13 15l-3 5',
+ deporte:'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12',
+ cafe:'M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a2 2 0 0 1 0 4h-2M7 3v2M11 3v2',
+ hogar:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9 21v-6h6v6',
+ regalo2:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-4-6-3.5-4 0M12 7c1.5-4 6-3.5 4 0',
+ tarjeta:'M3 6h18v12H3zM3 10h18M7 15h4',
+ carrito:'M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01',
+ servicios:'M13 2L4 14h7l-1 8 9-12h-7z'};
 const IC={
  comida:'M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M17 21V3c-2 1-3 4-3 8h3',
  didi:'M5 16v-4l2-5h10l2 5v4M3 16h18v3H3zM7 19v2M17 19v2M7 13h.01M17 13h.01',
@@ -645,6 +672,9 @@ const GASTO=[['comida','Comida','#ff7a1a'],['didi','DiDi/Uber','#2b97d6'],['bus'
 const INGRESO=[['salario','Salario','#178553'],['extra','Trabajo extra','#22a06b'],['regalo','Regalo','#2fae74'],['otro_i','Otro ingreso','#3fba82']];
 const LEGACY=[['mercado','Mercado','#2f9e6e'],['deudas','Deudas','#5f7184'],['transporte','Transporte','#2b97d6'],['casa','Casa y servicios','#6c63d9']];
 const CAT=Object.fromEntries([...GASTO,...INGRESO,...LEGACY,['ahorro','Ahorro','#7cc29a']].map(c=>[c[0],c]));
+Object.assign(IC,ICX);
+function syncCats(){for(const c of (cfg.catCustom||[])){CAT[c.id]=[c.id,c.n,'#9aa1ab'];IC[c.id]=ICX[c.icon]||IC.otros}}
+const gastoCats=()=>{const h=new Set(cfg.catHide||[]);const l=GASTO.filter(c=>!h.has(c[0])).concat((cfg.catCustom||[]).map(c=>[c.id,c.n,'#9aa1ab']));return l.length?l:[CAT.otros]};
 const icon=(c,sz)=>{const k=CAT[c]||CAT.otros;return `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${c==='otros'?3.2:2}" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k[0]]||IC.otros}"/></svg></span>`};
 const DEC0=new Set(['COP','CLP','ARS']);
 const LOC={COP:'es-CO',MXN:'es-MX',ARS:'es-AR',CLP:'es-CL',PEN:'es-PE',USD:'es-US',EUR:'es-ES'};
@@ -724,7 +754,7 @@ function render(){
  const tdy=today(),curYm=ymOf(tdy);
  $('mes').textContent=monthLabel(view);
  if(!ready)return;
- applyTheme();
+ applyTheme();syncCats();
  const items=[...movs.values()].filter(x=>x.f&&x.f.startsWith(view)&&!x.fx);
  const FX=(cfg.fijos||[]).filter(f=>!f.desde||f.desde<=view).sort((a,b)=>(a.dia||0)-(b.dia||0)||a.n.localeCompare(b.n));
  const fxTot=FX.reduce((a,f)=>a+f.m,0);
@@ -878,7 +908,7 @@ const row=(x,withDate)=>{const k=CAT[x.c]||CAT.otros;const sub=[withDate?(+x.f.s
 /* ---------- registrar movimiento ---------- */
 let edit=null,tipo='g';
 function setTipo(t,keep){tipo=t;$('tG').setAttribute('aria-pressed',t==='g');$('tI').setAttribute('aria-pressed',t==='i');
- const list=t==='g'?GASTO.slice():INGRESO.slice();
+ syncCats();const list=t==='g'?gastoCats():INGRESO.slice();
  if(keep&&!list.some(c=>c[0]===keep)&&CAT[keep])list.push(CAT[keep]);
  const cur=keep&&list.some(c=>c[0]===keep)?keep:list[0][0];
  $('fC').innerHTML=list.map(c=>`<label><input type="radio" name="cat" value="${c[0]}"${c[0]===cur?' checked':''}><span class="c">${icon(c[0])}${c[1]}</span></label>`).join('');
@@ -913,7 +943,7 @@ $('dNoSun').onclick=()=>{if(!cfg.sd){cfg.sd=true;saveCfg()}};
 function setPres(v){cfg.pres={...(cfg.pres||{}),[view]:v}}
 $('cfg').onclick=()=>{if(!ready)return;$('sPL').textContent='Plata para '+monthLabel(view).toLowerCase();
  const p=presOf(view);$('sP').value=p?(DEC0.has(cfg.cur)?p.toLocaleString(LOC[cfg.cur]):String(p)):'';
- {const l=bkGet().last;$('sBkInfo').textContent=l?'Último respaldo guardado: '+fdate(dstr(new Date(l))):'Aún no has guardado ningún respaldo en Archivos.'}$('sCur').value=cfg.cur||'COP';selCol=cfg.color||'azul';drawSw();$('sTxt').hidden=true;$('sNote').textContent=$('store').textContent;openSheet($('set'))};
+ {const l=bkGet().last;$('sBkInfo').textContent=l?'Último respaldo guardado: '+fdate(dstr(new Date(l))):'Aún no has guardado ningún respaldo en Archivos.'}drawCatSet();$('sCur').value=cfg.cur||'COP';selCol=cfg.color||'azul';drawSw();$('sTxt').hidden=true;$('sNote').textContent=$('store').textContent;openSheet($('set'))};
 $('sX').onclick=()=>{closeSheet($('set'));applyTheme()};
 let selCol='azul';
 function drawSw(){$('sCol').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" role="radio" aria-checked="${k===selCol}" aria-label="${t[0]}" title="${t[0]}" data-k="${k}" style="background:${t[1]}"></button>`).join('')}
@@ -1016,7 +1046,7 @@ $('anList').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');i
 let fxEdit=null;
 function openFx(f){fxEdit=f||null;$('fxT').textContent=f?'Editar gasto fijo':'Nuevo gasto fijo';
  $('fxN').value=f?.n||'';$('fxDia').value=f?.dia||'';$('fxM').value=f?(DEC0.has(cfg.cur)?f.m.toLocaleString(LOC[cfg.cur]):String(f.m)):'';
- const cur=f?.c||'otros';$('fxC').innerHTML=GASTO.map(c=>`<label><input type="radio" name="fxcat" value="${c[0]}"${c[0]===cur?' checked':''}><span class="c">${icon(c[0])}${c[1]}</span></label>`).join('');
+ syncCats();let fl=gastoCats();if(f?.c&&!fl.some(c=>c[0]===f.c)&&CAT[f.c])fl=fl.concat([CAT[f.c]]);const cur=f?.c||(fl.some(c=>c[0]==='otros')?'otros':fl[0][0]);$('fxC').innerHTML=fl.map(c=>`<label><input type="radio" name="fxcat" value="${c[0]}"${c[0]===cur?' checked':''}><span class="c">${icon(c[0])}${c[1]}</span></label>`).join('');
  $('fxErr').textContent='';$('fxDel').hidden=!f;openSheet($('fxD'))}
 liveFmt($('fxM'));
 $('fxAdd').onclick=()=>openFx();
@@ -1059,6 +1089,21 @@ document.querySelectorAll('dialog').forEach(d=>{
 
 /* ---------- encabezado compacto ---------- */
 addEventListener('scroll',()=>{const on=document.body.dataset.tab==='inicio'&&scrollY>150;$('mini').classList.toggle('on',on)},{passive:true});
+
+/* ---------- categorías personalizables ---------- */
+let ncIcon='mascota';
+const svgOf=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+function drawCatSet(){syncCats();const h=new Set(cfg.catHide||[]);
+ $('catSet').innerHTML=GASTO.map(c=>`<div class="catrow${h.has(c[0])?' off':''}">${icon(c[0])}<span class="n">${esc(c[1])}</span><button type="button" data-tg="${c[0]}">${h.has(c[0])?'Mostrar':'Ocultar'}</button></div>`).join('')
+  +(cfg.catCustom||[]).map(c=>`<div class="catrow">${icon(c.id)}<span class="n">${esc(c.n)}</span><button type="button" class="del" data-dc="${esc(c.id)}" aria-label="Eliminar ${esc(c.n)}">×</button></div>`).join('');
+ $('ncI').innerHTML=Object.keys(ICX).map(k=>`<button type="button" role="radio" aria-checked="${k===ncIcon}" data-ic="${k}" aria-label="${k}">${svgOf(ICX[k])}</button>`).join('')}
+$('catSet').addEventListener('click',e=>{const t=e.target.closest('[data-tg]'),d=e.target.closest('[data-dc]');
+ if(t){const h=new Set(cfg.catHide||[]);if(h.has(t.dataset.tg))h.delete(t.dataset.tg);else{if(gastoCats().length<=1){toast('Debe quedar al menos una categoría');return}h.add(t.dataset.tg)}cfg.catHide=[...h];saveCfg();drawCatSet()}
+ if(d){const old=(cfg.catCustom||[]).slice(),c=old.find(x=>x.id===d.dataset.dc);if(gastoCats().length<=1){toast('Debe quedar al menos una categoría');return}cfg.catCustom=old.filter(x=>x.id!==d.dataset.dc);saveCfg();drawCatSet();toast(`Categoría ${c?c.n:''} eliminada`,()=>{cfg.catCustom=old;saveCfg();drawCatSet()})}});
+$('ncI').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b)return;ncIcon=b.dataset.ic;drawCatSet()});
+$('ncOk').onclick=()=>{const n=$('ncN').value.trim();if(!n){$('ncN').focus();return}
+ if(gastoCats().some(c=>c[1].toLowerCase()===n.toLowerCase())){toast('Ya existe una categoría con ese nombre');return}
+ cfg.catCustom=(cfg.catCustom||[]).concat({id:'c_'+Date.now().toString(36),n,icon:ncIcon});$('ncN').value='';saveCfg();drawCatSet();toast('Categoría agregada')};
 
 /* ---------- pestañas ---------- */
 let tab='inicio';try{tab=localStorage.getItem('misgastos.tab')||'inicio'}catch(e){}
