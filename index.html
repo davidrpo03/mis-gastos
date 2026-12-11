@@ -417,7 +417,7 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monos
   </select></label>
   <div class="fl" hidden>Color de los recuadros<div class="sw" id="sCol" role="radiogroup" aria-label="Color de los recuadros"></div></div>
   <div class="acts" style="flex-wrap:wrap"><button type="button" class="btn ghost" id="sCsv">Copiar para Excel (CSV)</button><button type="button" class="btn ghost" id="sBk">Copiar respaldo</button><button type="button" class="btn ghost" id="sRs">Restaurar respaldo</button></div>
-  <div id="rsBox" hidden class="fl">Pega aquí tu respaldo<textarea id="rsTxt" aria-label="Respaldo a restaurar"></textarea><button type="button" class="btn acc" id="rsOk">Restaurar ahora</button></div>
+  <div id="rsBox" hidden class="fl">Pega aquí tu respaldo (o una lista de ahorros o fijos para agregar)<textarea id="rsTxt" aria-label="Respaldo a restaurar"></textarea><button type="button" class="btn acc" id="rsOk">Restaurar ahora</button></div>
   <textarea id="sTxt" hidden readonly aria-label="Movimientos en CSV"></textarea>
   <p class="legend" id="sNote"></p>
   <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="sX">Cerrar</button><button class="btn acc">Guardar</button></div>
@@ -683,7 +683,14 @@ $('sCsv').onclick=async()=>{const rows=[['fecha','tipo','categoria','nota','mont
 
 $('sBk').onclick=async()=>{const t=JSON.stringify({v:1,cfg,movs:Object.fromEntries(movs)});try{await navigator.clipboard.writeText(t);toast('Respaldo copiado. Guárdalo en Notas.')}catch(e){$('sTxt').value=t;$('sTxt').hidden=false;$('sTxt').select()}};
 $('sRs').onclick=()=>{$('rsBox').hidden=!$('rsBox').hidden};
-$('rsOk').onclick=()=>{try{const o=JSON.parse($('rsTxt').value);if(!o.movs||!o.cfg)throw 0;movs=new Map(Object.entries(o.movs));cfg={...cfg,...o.cfg};lsSave();closeSheet($('set'));render();toast('Respaldo restaurado')}catch(e){toast('Ese texto no es un respaldo válido')}};
+$('rsOk').onclick=()=>{try{const o=JSON.parse($('rsTxt').value);
+ if(o&&!o.movs&&(Array.isArray(o.metas)||Array.isArray(o.fijos))){let n=0;
+  for(const k of ['metas','fijos'])for(const x of (o[k]||[])){const list=(cfg[k]||[]).slice();const ok=x&&x.n&&x.m>0&&(k==='fijos'||/^\d{4}-\d{2}$/.test(x.desde||''));
+   if(!ok||list.some(y=>y.n.toLowerCase()===String(x.n).toLowerCase()))continue;
+   list.push({...x,id:(k==='metas'?'a':'f')+Date.now().toString(36)+n,usos:k==='metas'?(x.usos||[]):undefined});cfg[k]=list;n++}
+  if(!n){toast('No había nada nuevo para agregar');return}
+  lsSave();closeSheet($('set'));render();toast(n===1?'Se agregó 1 elemento':`Se agregaron ${n} elementos`);return}
+ if(!o.movs||!o.cfg)throw 0;movs=new Map(Object.entries(o.movs));cfg={...cfg,...o.cfg};lsSave();closeSheet($('set'));render();toast('Respaldo restaurado')}catch(e){toast('Ese texto no es un respaldo válido')}};
 /* ---------- ahorros: menú ---------- */
 let ahEdit=null;
 const mval=v=>v?(DEC0.has(cfg.cur)?v.toLocaleString(LOC[cfg.cur]):String(v)):'';
