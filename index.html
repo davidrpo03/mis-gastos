@@ -424,6 +424,20 @@ h2{color:#c9ced6!important;font-weight:600!important;font-size:15px!important}
 #cmpTot{color:var(--ink)!important}
 .cat .ic{color:var(--cc)!important;background:color-mix(in srgb,var(--cc) 16%,transparent)!important}
 .cat .b i{opacity:1}
+.rng{margin:8px 0 4px;display:grid;gap:8px}
+.rgb{display:inline-flex;align-items:center;gap:8px;justify-self:start;border:1px solid var(--sep);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:500}
+.rgb svg{width:16px;height:16px;color:#52a9ff}.rgb.on{border-color:#0a84ff;background:rgb(10 132 255/.12)}
+.rgbox{display:grid;gap:10px;border:1px solid var(--sep);border-radius:12px;padding:12px;background:var(--card)}
+.rgq{display:flex;flex-wrap:wrap;gap:6px}
+.rgq button{border:1px solid var(--sep);background:#000;color:var(--ink);border-radius:999px;min-height:36px;padding:0 12px;font-size:13px}
+.rgq button.x{color:var(--red);border-color:transparent;background:transparent}
+.rgsum .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rgsum .top b{font:650 26px var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rgsum small{color:var(--mute);font-size:13px}
+.rgsum .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--sep)}
+.rgsum .kp span{display:block;color:var(--mute);font-size:12px}.rgsum .kp b{display:block;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rgsum .tc3{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rgsum .tc3 span{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--card2)}
 </style>
 </head>
 <body>
@@ -552,6 +566,14 @@ h2{color:#c9ced6!important;font-weight:600!important;font-size:15px!important}
  <section data-tab="movs" class="movsec">
   <div class="lh"><h2>Movimientos</h2><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar" aria-label="Buscar movimientos"></label></div>
   <div class="seg seg3" id="ord" role="group" aria-label="Ordenar movimientos"><button type="button" data-o="f" aria-pressed="true">Por fecha</button><button type="button" data-o="d" aria-pressed="false">Mayor a menor</button><button type="button" data-o="a" aria-pressed="false">Menor a mayor</button></div>
+  <div class="rng">
+   <button type="button" class="rgb" id="rgBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="rgLbl">Filtrar por fechas</span></button>
+   <div class="rgbox" id="rgBox" hidden>
+    <div class="f2"><label class="fl">Desde<input type="date" id="rgA"></label><label class="fl">Hasta<input type="date" id="rgB"></label></div>
+    <div class="rgq"><button type="button" data-rq="7">Últimos 7 días</button><button type="button" data-rq="30">Últimos 30 días</button><button type="button" data-rq="y">Este año</button><button type="button" class="x" id="rgX">Quitar filtro</button></div>
+   </div>
+   <div class="rgsum card" id="rgSum" hidden></div>
+  </div>
   <div id="list"><p class="empty">Cargando…</p></div>
  </section>
  <p class="note" id="store" data-tab="resumen"></p>
@@ -755,7 +777,7 @@ const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dstr(new Date());
 const ymOf=s=>s.slice(0,7);
 
-let ord='f';try{ord=localStorage.getItem('misgastos.ord')||'f'}catch(e){}
+let rgA='',rgB='';let ord='f';try{ord=localStorage.getItem('misgastos.ord')||'f'}catch(e){}
 let movs=new Map(),cfg={cur:'COP',base:0,pres:{},sd:false},ready=false,view=ymOf(today()),q='';
 let fmtC={};
 const fmt=v=>{const c=cfg.cur||'COP';fmtC[c]??=new Intl.NumberFormat(LOC[c]||'es',{style:'currency',currency:c,maximumFractionDigits:DEC0.has(c)?0:2,minimumFractionDigits:0});return fmtC[c].format(v)};
@@ -1005,8 +1027,20 @@ function render(){
 
  /* movimientos */
  const ql=q.trim().toLowerCase();
- const vis=items.filter(x=>!ql||(x.n||'').toLowerCase().includes(ql)||(CAT[x.c]?.[1]||'').toLowerCase().includes(ql)||String(x.m).includes(ql.replace(/\D/g,'')||'§'))
+ const rgOn=!!(rgA||rgB);
+ const src=rgOn?[...movs.values()].filter(x=>x.f&&!x.fx&&(!rgA||x.f>=rgA)&&(!rgB||x.f<=rgB)):items;
+ const vis=src.filter(x=>!ql||(x.n||'').toLowerCase().includes(ql)||(CAT[x.c]?.[1]||'').toLowerCase().includes(ql)||String(x.m).includes(ql.replace(/\D/g,'')||'§'))
   .sort((a,b)=>ord==='d'?b.m-a.m||b.f.localeCompare(a.f):ord==='a'?a.m-b.m||b.f.localeCompare(a.f):b.f.localeCompare(a.f)||b.ts-a.ts);
+ {const sm=$('rgSum');sm.hidden=!rgOn;$('rgBtn').classList.toggle('on',rgOn);
+  const fd=d=>{const[a,b,c]=d.split('-').map(Number);return c+' '+MES[b-1].toLowerCase()+(a!==+today().slice(0,4)?' '+a:'')};
+  $('rgLbl').textContent=rgOn?(rgA?fd(rgA):'Inicio')+' – '+(rgB?fd(rgB):'hoy'):'Filtrar por fechas';
+  if(rgOn){const g=vis.filter(x=>x.t==='g'),gt=g.reduce((a,x)=>a+x.m,0),it=vis.filter(x=>x.t==='i').reduce((a,x)=>a+x.m,0);
+   const d0=rgA||(vis.length?vis.map(x=>x.f).sort()[0]:today()),d1=rgB||today();const nd2=Math.max(1,Math.round((new Date(d1)-new Date(d0))/864e5)+1);
+   const bc={};g.forEach(x=>{bc[x.c]=(bc[x.c]||0)+x.m});const t3=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,3);
+   sm.innerHTML=`<div class="top"><div><small>Gastaste en este rango</small><br><b>${esc(fmt(gt))}</b></div><small style="text-align:end">${plural(vis.length,'movimiento','movimientos')}<br>${plural(nd2,'día','días')}</small></div>
+   <div class="kp"><div><span>Promedio por día</span><b>${esc(fmt(Math.round(gt/nd2)))}</b></div><div><span>Ingresos</span><b>${esc(fmt(it))}</b></div><div><span>Gasto mayor</span><b>${g.length?esc(fmt(Math.max(...g.map(x=>x.m)))):'—'}</b></div></div>
+   ${t3.length?`<div class="tc3">${t3.map(([c,v])=>`<span>${esc((CAT[c]||CAT.otros)[1])} · ${esc(fmt(v))}</span>`).join('')}</div>`:''}
+   <small style="display:block;margin-top:8px">No incluye gastos fijos ni ahorros, solo lo que anotaste.</small>`}}
  document.querySelectorAll('#ord button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===ord));
  const groups=[];vis.forEach(x=>{const g=groups.at(-1);if(g&&g.f===x.f)g.l.push(x);else groups.push({f:x.f,l:[x]})});
  const yest=dstr(new Date(Date.now()-864e5));
@@ -1238,6 +1272,15 @@ $('obF').addEventListener('submit',e=>{e.preventDefault();
  const n=$('obAN').value.trim(),m=parse($('obAM').value);if(n&&m>0){cfg.metas=(cfg.metas||[]).concat({id:'a'+Date.now().toString(36),n,m,desde:ymOf(today()),usos:[]});saveCfg()}
  obFinish();toast('¡Listo! Toca “Anotar” para tu primer gasto')});
 $('obSkip').onclick=()=>{if(obStep<3)obShow(obStep+1);else obFinish()};
+
+/* ---------- rango de fechas ---------- */
+$('rgBtn').onclick=()=>{const b=$('rgBox');b.hidden=!b.hidden;$('rgBtn').setAttribute('aria-expanded',!b.hidden);if(!b.hidden&&!rgA&&!rgB){$('rgA').value=view+'-01';$('rgB').value=today()<shiftYm(view,1)+'-01'?today():view+'-'+pad(new Date(+view.slice(0,4),+view.slice(5),0).getDate())}};
+const rgApply=()=>{rgA=$('rgA').value;rgB=$('rgB').value;if(rgA&&rgB&&rgA>rgB){[rgA,rgB]=[rgB,rgA];$('rgA').value=rgA;$('rgB').value=rgB}render()};
+$('rgA').addEventListener('change',rgApply);$('rgB').addEventListener('change',rgApply);
+$('rgBox').addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b)return;const t=new Date();let a;
+ if(b.dataset.rq==='y')a=t.getFullYear()+'-01-01';else{const d=new Date(t);d.setDate(d.getDate()-(+b.dataset.rq-1));a=dstr(d)}
+ $('rgA').value=a;$('rgB').value=today();rgApply()});
+$('rgX').onclick=()=>{rgA=rgB='';$('rgA').value=$('rgB').value='';$('rgBox').hidden=true;$('rgBtn').setAttribute('aria-expanded','false');render()};
 
 /* ---------- pestañas ---------- */
 let tab='inicio';
