@@ -159,6 +159,7 @@ dialog form{padding:18px 16px 22px;display:grid;gap:14px}
 dialog h2{margin:0;font-size:20px;text-align:center}
 .grab{height:30px;margin:-18px -16px -10px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
 .grab::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--mute2)}
+dialog h2:focus{outline:none}
 dialog h2,.grab{touch-action:none;user-select:none;-webkit-user-select:none}
 dialog{overscroll-behavior:contain;will-change:transform}
 dialog[open]{animation:shUp .38s cubic-bezier(.2,.9,.25,1)}
@@ -314,13 +315,13 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monos
 <dialog id="dlg" aria-labelledby="dT">
  <form id="frm" novalidate>
   <div class="grab"></div>
-  <h2 id="dT">Nuevo gasto</h2>
+  <h2 id="dT" tabindex="-1" autofocus>Nuevo gasto</h2>
   <div class="seg" role="group" aria-label="Tipo"><button type="button" id="tG" aria-pressed="true">Gasto</button><button type="button" id="tI" aria-pressed="false">Ingreso</button></div>
   <input id="fM" inputmode="decimal" autocomplete="off" placeholder="$ 0" aria-label="Monto">
   <p class="err" id="fErr"></p>
   <div class="chips" id="fC" role="radiogroup" aria-label="Categoría"></div>
   <div class="f2">
-   <label class="fl">Nota<input id="fN" maxlength="80" placeholder="Ej. almuerzo"></label>
+   <label class="fl">Nota<input id="fN" maxlength="80" autocomplete="off" placeholder="Ej. almuerzo"></label>
    <label class="fl">Fecha<input id="fF" type="date"></label>
   </div>
   <div class="acts"><button type="button" class="btn del" id="fDel" hidden>Eliminar</button><span class="sp"></span><button type="button" class="btn ghost" id="fX">Cancelar</button><button class="btn acc" id="fOk">Guardar</button></div>
@@ -330,8 +331,8 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monos
 <dialog id="fxD" aria-labelledby="fxT">
  <form id="fxF" novalidate>
   <div class="grab"></div>
-  <h2 id="fxT">Nuevo gasto fijo</h2>
-  <label class="fl">Nombre<input id="fxN" maxlength="60" placeholder="Ej. arriendo, plan del celular"></label>
+  <h2 id="fxT" tabindex="-1" autofocus>Nuevo gasto fijo</h2>
+  <label class="fl">Nombre<input id="fxN" maxlength="60" autocomplete="off" autocorrect="off" placeholder="Ej. arriendo, plan del celular"></label>
   <div class="f2">
    <label class="fl">Monto mensual<input id="fxM" inputmode="decimal" placeholder="$ 0"></label>
    <label class="fl">Día en que sale<input id="fxDia" type="number" inputmode="numeric" min="1" max="31" placeholder="1 a 31"></label>
@@ -345,7 +346,7 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monos
 <dialog id="set" aria-labelledby="sT">
  <form id="sFrm" novalidate>
   <div class="grab"></div>
-  <h2 id="sT">Ajustes</h2>
+  <h2 id="sT" tabindex="-1" autofocus>Ajustes</h2>
   <label class="fl"><span id="sPL">Plata para este mes</span><input id="sP" inputmode="decimal"></label>
   <label class="fl">Moneda<select id="sCur">
    <option value="COP">Peso colombiano (COP)</option><option value="MXN">Peso mexicano (MXN)</option><option value="ARS">Peso argentino (ARS)</option><option value="CLP">Peso chileno (CLP)</option><option value="PEN">Sol peruano (PEN)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option>
@@ -544,7 +545,7 @@ function openMov(t,o){edit=o||null;setTipo(o?o.t:t,o?.c);
  $('fN').value=o?.n||'';
  const tdy=today();$('fF').value=o?o.f:(view===ymOf(tdy)?tdy:view+'-01');
  $('fErr').textContent='';$('fDel').hidden=!o;
- $('dlg').showModal();if(!o)setTimeout(()=>$('fM').focus(),50)}
+ openSheet($('dlg'))}
 $('tG').onclick=()=>setTipo('g');$('tI').onclick=()=>setTipo('i');
 $('addG').onclick=()=>openMov('g');$('addI').onclick=()=>openMov('i');
 $('fX').onclick=()=>closeSheet($('dlg'));
@@ -568,7 +569,7 @@ $('dNoSun').onclick=()=>{if(!cfg.sd){cfg.sd=true;saveCfg()}};
 function setPres(v){cfg.pres={...(cfg.pres||{}),[view]:v}}
 $('cfg').onclick=()=>{if(!ready)return;$('sPL').textContent='Plata para '+monthLabel(view).toLowerCase();
  const p=presOf(view);$('sP').value=p?(DEC0.has(cfg.cur)?p.toLocaleString(LOC[cfg.cur]):String(p)):'';
- $('sCur').value=cfg.cur||'COP';selCol=cfg.color||'azul';drawSw();$('sTxt').hidden=true;$('sNote').textContent=$('store').textContent;$('set').showModal()};
+ $('sCur').value=cfg.cur||'COP';selCol=cfg.color||'azul';drawSw();$('sTxt').hidden=true;$('sNote').textContent=$('store').textContent;openSheet($('set'))};
 $('sX').onclick=()=>{closeSheet($('set'));applyTheme()};
 let selCol='azul';
 function drawSw(){$('sCol').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" role="radio" aria-checked="${k===selCol}" aria-label="${t[0]}" title="${t[0]}" data-k="${k}" style="background:${t[1]}"></button>`).join('')}
@@ -589,7 +590,7 @@ let fxEdit=null;
 function openFx(f){fxEdit=f||null;$('fxT').textContent=f?'Editar gasto fijo':'Nuevo gasto fijo';
  $('fxN').value=f?.n||'';$('fxDia').value=f?.dia||'';$('fxM').value=f?(DEC0.has(cfg.cur)?f.m.toLocaleString(LOC[cfg.cur]):String(f.m)):'';
  const cur=f?.c||'casa';$('fxC').innerHTML=GASTO.map(c=>`<label><input type="radio" name="fxcat" value="${c[0]}"${c[0]===cur?' checked':''}><span class="c">${icon(c[0])}${c[1]}</span></label>`).join('');
- $('fxErr').textContent='';$('fxDel').hidden=!f;$('fxD').showModal()}
+ $('fxErr').textContent='';$('fxDel').hidden=!f;openSheet($('fxD'))}
 liveFmt($('fxM'));
 $('fxAdd').onclick=()=>openFx();
 $('fxX').onclick=()=>closeSheet($('fxD'));
@@ -610,11 +611,16 @@ $('fxList').addEventListener('click',e=>{
 
 /* ---------- hojas: animación y deslizar para cerrar ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lockY=0;
+function openSheet(d){if(d.open)return;lockY=scrollY;const b=document.body.style;b.position='fixed';b.top=-lockY+'px';b.left='0';b.right='0';
+ d.showModal();const h=d.querySelector('h2');if(h)h.focus({preventScroll:true})}
+function unlock(){const b=document.body.style;if(b.position!=='fixed')return;b.position=b.top=b.left=b.right='';scrollTo(0,lockY)}
 function closeSheet(d){if(!d.open||d.classList.contains('closing'))return;
  if(RM){d.close();d.style.transform='';return}
  d.classList.add('closing');setTimeout(()=>{d.classList.remove('closing');d.style.transform='';d.style.transition='';d.close()},230)}
 document.querySelectorAll('dialog').forEach(d=>{
  d.addEventListener('cancel',e=>{e.preventDefault();closeSheet(d)});
+ d.addEventListener('close',unlock);
  d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)closeSheet(d)});
  let y0=null,t0=0,dy=0,pid=null;
  d.addEventListener('pointerdown',e=>{if(!e.target.closest('.grab,h2'))return;y0=e.clientY;t0=performance.now();dy=0;pid=e.pointerId;try{d.setPointerCapture(pid)}catch(_){}d.style.transition='none'});
