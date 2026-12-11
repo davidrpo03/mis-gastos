@@ -218,7 +218,7 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monos
 
  <section id="setup" hidden>
   <div class="card setup">
-   <h2>¿Con cuánta plata cuentas este mes?</h2>
+   <h2 id="setupT">¿Con cuánta plata cuentas este mes?</h2>
    <p>Escribe la plata que tienes para gastar este mes. Con eso calculo cuánto te queda y cuánto puedes gastar cada día.</p>
    <div class="row"><input id="sIn" inputmode="decimal" placeholder="Ej. 2.500.000" aria-label="Plata del mes"><button class="btn acc" id="sOk">Guardar</button></div>
   </div>
@@ -290,7 +290,6 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monos
   <div class="grab"></div>
   <h2 id="sT">Ajustes</h2>
   <label class="fl"><span id="sPL">Plata para este mes</span><input id="sP" inputmode="decimal"></label>
-  <label class="chk"><input type="checkbox" id="sB" checked> Usar este monto también para los meses siguientes</label>
   <label class="fl">Moneda<select id="sCur">
    <option value="COP">Peso colombiano (COP)</option><option value="MXN">Peso mexicano (MXN)</option><option value="ARS">Peso argentino (ARS)</option><option value="CLP">Peso chileno (CLP)</option><option value="PEN">Sol peruano (PEN)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option>
   </select></label>
@@ -345,7 +344,7 @@ const shiftYm=(ym,k)=>{const[y,m]=ym.split('-').map(Number);const d=new Date(y,m
 const THEMES={azul:['Azul noche','#1c2536','#2e3a52','#27324a'],petroleo:['Verde petróleo','#16302e','#27504c','#1f403d'],morado:['Morado','#251d3a','#3b2f5c','#30264b'],vino:['Vinotinto','#33181f','#542a35','#45212b'],grafito:['Grafito','#2a2a2e','#3a3a3f','#35353a']};
 function applyTheme(){}
 try{const c=localStorage.getItem('misgastos.color');if(c&&THEMES[c]){cfg.color=c;applyTheme()}}catch(e){}
-const presOf=ym=>cfg.pres?.[ym]??cfg.base??0;
+const presOf=ym=>cfg.pres?.[ym]??0;
 const isSun=(y,m,d)=>new Date(y,m-1,d).getDay()===0;
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
 
@@ -410,6 +409,7 @@ function render(){
  else msg=`Tendrás ${fmt(total)} para gastar este mes.`;
  $('msg').textContent=msg;
  $('setup').hidden=!(pres===0&&ing===0&&!past);
+ $('setupT').textContent=isCur?'¿Con cuánta plata cuentas este mes?':`¿Con cuánta plata cuentas en ${monthLabel(view).toLowerCase()}?`;
 
  /* presupuesto diario */
  $('dailyS').hidden=past||!total;
@@ -499,9 +499,7 @@ $('dAll').onclick=()=>{if(cfg.sd){cfg.sd=false;saveCfg()}};
 $('dNoSun').onclick=()=>{if(!cfg.sd){cfg.sd=true;saveCfg()}};
 
 /* ---------- ajustes ---------- */
-function setPres(v,both){const old=cfg.base;cfg.pres={...(cfg.pres||{})};
- if(both&&old!==v){new Set([...movs.values()].map(x=>ymOf(x.f))).forEach(m=>{if(m<view&&cfg.pres[m]==null&&old)cfg.pres[m]=old});cfg.base=v}
- cfg.pres[view]=v}
+function setPres(v){cfg.pres={...(cfg.pres||{}),[view]:v}}
 $('cfg').onclick=()=>{if(!ready)return;$('sPL').textContent='Plata para '+monthLabel(view).toLowerCase();
  const p=presOf(view);$('sP').value=p?(DEC0.has(cfg.cur)?p.toLocaleString(LOC[cfg.cur]):String(p)):'';
  $('sCur').value=cfg.cur||'COP';selCol=cfg.color||'azul';drawSw();$('sTxt').hidden=true;$('sNote').textContent=$('store').textContent;$('set').showModal()};
@@ -510,8 +508,8 @@ let selCol='azul';
 function drawSw(){$('sCol').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" role="radio" aria-checked="${k===selCol}" aria-label="${t[0]}" title="${t[0]}" data-k="${k}" style="background:${t[1]}"></button>`).join('')}
 $('sCol').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;selCol=b.dataset.k;drawSw();});
 $('set').addEventListener('close',()=>applyTheme());
-$('sFrm').addEventListener('submit',e=>{e.preventDefault();cfg.cur=$('sCur').value;cfg.color=selCol;fmtC={};setPres(parse($('sP').value),$('sB').checked);$('set').close();saveCfg();toast('Ajustes guardados')});
-$('sOk').onclick=()=>{const v=parse($('sIn').value);if(!(v>0)){$('sIn').focus();return}setPres(v,true);$('sIn').value='';saveCfg();toast('¡Listo! Ya puedes anotar tus gastos')};
+$('sFrm').addEventListener('submit',e=>{e.preventDefault();cfg.cur=$('sCur').value;cfg.color=selCol;fmtC={};setPres(parse($('sP').value));$('set').close();saveCfg();toast('Ajustes guardados')});
+$('sOk').onclick=()=>{const v=parse($('sIn').value);if(!(v>0)){$('sIn').focus();return}setPres(v);$('sIn').value='';saveCfg();toast('¡Listo! Ya puedes anotar tus gastos')};
 $('sIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('sOk').click()});
 $('sCsv').onclick=async()=>{const rows=[['fecha','tipo','categoria','nota','monto']].concat([...movs.values()].sort((a,b)=>a.f.localeCompare(b.f)||a.ts-b.ts).map(x=>[x.f,x.t==='g'?'gasto':'ingreso',CAT[x.c]?.[1]||x.c,x.n||'',x.m]));
  const csv=rows.map(r=>r.map(v=>/[",\n;]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n');
