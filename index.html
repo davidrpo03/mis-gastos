@@ -1237,7 +1237,7 @@ $('obF').addEventListener('submit',e=>{e.preventDefault();
 $('obSkip').onclick=()=>{if(obStep<3)obShow(obStep+1);else obFinish()};
 
 /* ---------- pestañas ---------- */
-let tab='inicio';try{tab=localStorage.getItem('misgastos.tab')||'inicio'}catch(e){}
+let tab='inicio';
 function setTab(t,anim){tab=t;document.body.dataset.tab=t;try{localStorage.setItem('misgastos.tab',t)}catch(e){}
  document.querySelectorAll('#tabs [data-t]').forEach(b=>b.toggleAttribute('aria-current',false)||b.dataset.t===t&&b.setAttribute('aria-current','page'));
  if(anim){scrollTo(0,0);const m=document.querySelector('main');if(!RM){m.classList.remove('tabin');void m.offsetWidth;m.classList.add('tabin')}}}
