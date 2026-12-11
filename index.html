@@ -438,6 +438,16 @@ h2{color:#c9ced6!important;font-weight:600!important;font-size:15px!important}
 .rgsum .kp span{display:block;color:var(--mute);font-size:12px}.rgsum .kp b{display:block;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rgsum .tc3{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .rgsum .tc3 span{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--card2)}
+.calc{padding:12px 10px 10px!important;margin-bottom:12px}
+.calh,.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calh span{text-align:center;font-size:12px;color:var(--mute);padding-bottom:4px}
+.cd{aspect-ratio:1/1.05;border:0;border-radius:9px;background:#0f1218;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;min-width:0;font-variant-numeric:tabular-nums;position:relative}
+.cd b{font-size:14px;font-weight:600}.cd small{font-size:10px;color:rgb(255 255 255/.75);white-space:nowrap}
+.cd.l1{background:rgb(0 112 243/.22)}.cd.l2{background:rgb(0 112 243/.42)}.cd.l3{background:rgb(0 112 243/.65)}.cd.ov{background:rgb(245 166 35/.55)}
+.cd.fu{opacity:.35}.cd.td{box-shadow:inset 0 0 0 2px #fff}.cd.sel{box-shadow:inset 0 0 0 2px #52a9ff}
+.cd.zero b{color:var(--mute)}
+.calk{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;color:var(--mute);padding:0 4px}
+.calk i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 </style>
 </head>
 <body>
@@ -564,6 +574,7 @@ h2{color:#c9ced6!important;font-weight:600!important;font-size:15px!important}
  </section>
 
  <section data-tab="movs" class="movsec">
+  <div class="card calc" id="cal"></div>
   <div class="lh"><h2>Movimientos</h2><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar" aria-label="Buscar movimientos"></label></div>
   <div class="seg seg3" id="ord" role="group" aria-label="Ordenar movimientos"><button type="button" data-o="f" aria-pressed="true">Por fecha</button><button type="button" data-o="d" aria-pressed="false">Mayor a menor</button><button type="button" data-o="a" aria-pressed="false">Menor a mayor</button></div>
   <div class="rng">
@@ -832,14 +843,15 @@ function drawAlerts(){const out=[];const tdy=today();
   const ac=Math.max(0,acum(a)),need=a.meta||0,okp=need?ac>=need:true;
   out.push(`<div class="alert${okp?' ok':''}">${icon('ahorro')}<div class="t"><b>${esc(a.n)} ${d===0?'vence hoy':d===1?'vence mañana':'vence en '+d+' días'} (${esc(fdate(a.vence))})</b><small>${need?(okp?`Ya tienes la plata completa: ${esc(fmt(ac))} de ${esc(fmt(need))} ✓`:`Llevas ${esc(fmt(ac))} de ${esc(fmt(need))}. Te faltan ${esc(fmt(need-ac))}.`):`Llevas ${esc(fmt(ac))} ahorrado para esto.`}</small></div></div>`)}
  const bk=bkGet(),has=movs.size>0||(cfg.metas||[]).length||(cfg.fijos||[]).length,age=bk.last?Math.floor((Date.now()-bk.last)/864e5):null;
- if(has&&(age===null||age>=7)&&!(bk.snooze&&Date.now()<bk.snooze))
-  out.push(`<div class="alert"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><div class="t"><b>${age===null?'Aún no has guardado un respaldo':'Hace '+age+' días no guardas un respaldo'}</b><small>Tus datos viven solo en este celular. Guárdalos en Archivos (iCloud) por si cambias de celular o se borran.</small><div class="ac"><button id="aBk">Guardar ahora</button><button class="l" id="aSn">Luego</button></div></div></div>`);
+ const sun=new Date().getDay()===0,doneToday=bk.last&&dstr(new Date(bk.last))===today();
+ if(has&&!doneToday&&(sun||age===null||age>=7)&&!(bk.snooze&&Date.now()<bk.snooze))
+  out.push(`<div class="alert"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><div class="t"><b>${sun?'Es domingo: guarda tu respaldo':age===null?'Aún no has guardado un respaldo':'Hace '+age+' días no guardas un respaldo'}</b><small>Toca el botón y envíatelo por WhatsApp. Así no pierdes nada si cambias de celular.${bk.last?' Último: '+esc(fdate(dstr(new Date(bk.last))))+'.':''}</small><div class="ac"><button id="aBk">Guardar respaldo</button><button class="l" id="aSn">Mañana</button></div></div></div>`);
  {const d=new Date().getDate(),pym=shiftYm(ymOf(today()),-1),st=stats(pym);let seen='';try{seen=localStorage.getItem('misgastos.cierre')||''}catch(e){}
   if(d<=7&&(st.tot||st.gas)&&seen!==pym){const sv=st.tot-st.gas;out.unshift(`<div class="alert ${sv>=0?'ok':''}"><span class="ic">${svgOf('M4 20V10M10 20V4M16 20v-7M22 20H2')}</span><div class="t"><b>Así cerraste ${mesN(pym)}</b><small>${sv>=0?'Te sobraron '+esc(fmt(sv)):'Te pasaste por '+esc(fmt(-sv))} de ${esc(fmt(st.tot))}.</small><div class="ac"><button id="aCi">Ver resumen</button><button class="l" id="aCx">Cerrar</button></div></div></div>`)}}
  $('alerts').innerHTML=out.join('');
  {const b=$('aCi'),x=$('aCx'),pym=shiftYm(ymOf(today()),-1);const mark=()=>{try{localStorage.setItem('misgastos.cierre',pym)}catch(e){}};
   if(b)b.onclick=()=>{mark();view=pym;setTab('resumen',true);render()};if(x)x.onclick=()=>{mark();render()}}
- const b1=$('aBk');if(b1)b1.onclick=saveBackup;const b2=$('aSn');if(b2)b2.onclick=()=>{bkSet({snooze:Date.now()+2*864e5});render()}}
+ const b1=$('aBk');if(b1)b1.onclick=saveBackup;const b2=$('aSn');if(b2)b2.onclick=()=>{const t=new Date();t.setHours(24,0,0,0);bkSet({snooze:t.getTime()});render()}}
 function catsOf(ym,upto){const o={};for(const x of movs.values()){if(!x.f||!x.f.startsWith(ym)||x.fx||x.t!=='g'||+x.f.slice(8)>upto)continue;o[x.c]=(o[x.c]||0)+x.m}
  for(const f of (cfg.fijos||[]))if(!f.desde||f.desde<=ym)o[f.c]=(o[f.c]||0)+f.m;return o}
 const arr=up=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${up?'M12 19V5M5 12l7-7 7 7':'M12 5v14M5 12l7 7 7-7'}"/></svg>`;
@@ -1025,6 +1037,16 @@ function render(){
  $('cats').innerHTML=cs.length?dn+cs.map(([c,v])=>{const k=CAT[c]||CAT.otros;const pc=v/gas*100;return `<button class="cat" data-cat="${esc(c)}">${icon(c).replace('class="ic"','class="ic" style="--cc:'+col(c)+'"')}<span class="n">${esc(k[1])}</span><span class="v">${esc(fmt(v))}<small>${pc>0&&pc<1?'menos de 1':Math.round(pc)}% del gasto</small></span><div class="b"><i style="width:${v/cm*100}%;background:${col(c)}"></i></div></button>`}).join('')
   :'<p class="empty">Aún no hay gastos este mes.</p>';
 
+ /* calendario */
+ {const tg=Math.max(0,total-fxTot-ahoTot)/(sd?monNS:nd),off=(new Date(y,m-1,1).getDay()+6)%7;
+  const kk=v=>v>=1e6?(Math.round(v/1e5)/10).toLocaleString('es-CO')+'M':v>=1e3?Math.round(v/1e3)+'k':String(v);
+  let h='<div class="calh">'+['L','M','M','J','V','S','D'].map(d=>`<span>${d}</span>`).join('')+'</div><div class="calg">'+'<span></span>'.repeat(off);
+  for(let d=1;d<=nd;d++){const v=per[d-1],ds=view+'-'+pad(d),fut=isCur?d>dNow:!past;let c='';
+   if(v>0){const r=tg?v/tg:.5;c=tg&&v>tg?'ov':r>.66?'l3':r>.33?'l2':'l1'}else c='zero';
+   h+=`<button class="cd ${c}${fut&&!v?' fu':''}${isCur&&d===dNow?' td':''}${rgA===ds&&rgB===ds?' sel':''}" data-cd="${ds}" aria-label="${d} de ${mesN(view)}: ${esc(fmt(v))}"><b>${d}</b>${v?`<small>${kk(v)}</small>`:''}</button>`}
+  h+='</div><div class="calk"><span><i style="background:rgb(0 112 243/.42)"></i>Dentro de tu meta diaria</span><span><i style="background:rgb(245 166 35/.55)"></i>Te pasaste</span><span>Toca un día para ver sus gastos</span></div>';
+  $('cal').innerHTML=h}
+
  /* movimientos */
  const ql=q.trim().toLowerCase();
  const rgOn=!!(rgA||rgB);
@@ -1033,11 +1055,11 @@ function render(){
   .sort((a,b)=>ord==='d'?b.m-a.m||b.f.localeCompare(a.f):ord==='a'?a.m-b.m||b.f.localeCompare(a.f):b.f.localeCompare(a.f)||b.ts-a.ts);
  {const sm=$('rgSum');sm.hidden=!rgOn;$('rgBtn').classList.toggle('on',rgOn);
   const fd=d=>{const[a,b,c]=d.split('-').map(Number);return c+' '+MES[b-1].toLowerCase()+(a!==+today().slice(0,4)?' '+a:'')};
-  $('rgLbl').textContent=rgOn?(rgA?fd(rgA):'Inicio')+' – '+(rgB?fd(rgB):'hoy'):'Filtrar por fechas';
+  $('rgLbl').textContent=rgOn?(rgA&&rgA===rgB?fd(rgA):(rgA?fd(rgA):'Inicio')+' – '+(rgB?fd(rgB):'hoy')):'Filtrar por fechas';
   if(rgOn){const g=vis.filter(x=>x.t==='g'),gt=g.reduce((a,x)=>a+x.m,0),it=vis.filter(x=>x.t==='i').reduce((a,x)=>a+x.m,0);
    const d0=rgA||(vis.length?vis.map(x=>x.f).sort()[0]:today()),d1=rgB||today();const nd2=Math.max(1,Math.round((new Date(d1)-new Date(d0))/864e5)+1);
    const bc={};g.forEach(x=>{bc[x.c]=(bc[x.c]||0)+x.m});const t3=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,3);
-   sm.innerHTML=`<div class="top"><div><small>Gastaste en este rango</small><br><b>${esc(fmt(gt))}</b></div><small style="text-align:end">${plural(vis.length,'movimiento','movimientos')}<br>${plural(nd2,'día','días')}</small></div>
+   sm.innerHTML=`<div class="top"><div><small>${rgA&&rgA===rgB?'Gastaste este día':'Gastaste en este rango'}</small><br><b>${esc(fmt(gt))}</b></div><small style="text-align:end">${plural(vis.length,'movimiento','movimientos')}<br>${plural(nd2,'día','días')}</small></div>
    <div class="kp"><div><span>Promedio por día</span><b>${esc(fmt(Math.round(gt/nd2)))}</b></div><div><span>Ingresos</span><b>${esc(fmt(it))}</b></div><div><span>Gasto mayor</span><b>${g.length?esc(fmt(Math.max(...g.map(x=>x.m)))):'—'}</b></div></div>
    ${t3.length?`<div class="tc3">${t3.map(([c,v])=>`<span>${esc((CAT[c]||CAT.otros)[1])} · ${esc(fmt(v))}</span>`).join('')}</div>`:''}
    <small style="display:block;margin-top:8px">No incluye gastos fijos ni ahorros, solo lo que anotaste.</small>`}}
@@ -1274,6 +1296,9 @@ $('obF').addEventListener('submit',e=>{e.preventDefault();
 $('obSkip').onclick=()=>{if(obStep<3)obShow(obStep+1);else obFinish()};
 
 /* ---------- rango de fechas ---------- */
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;const d=b.dataset.cd;
+ if(rgA===d&&rgB===d){rgA=rgB=''}else{rgA=rgB=d}$('rgA').value=rgA;$('rgB').value=rgB;render();
+ if(rgA)$('rgSum').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
 $('rgBtn').onclick=()=>{const b=$('rgBox');b.hidden=!b.hidden;$('rgBtn').setAttribute('aria-expanded',!b.hidden);if(!b.hidden&&!rgA&&!rgB){$('rgA').value=view+'-01';$('rgB').value=today()<shiftYm(view,1)+'-01'?today():view+'-'+pad(new Date(+view.slice(0,4),+view.slice(5),0).getDate())}};
 const rgApply=()=>{rgA=$('rgA').value;rgB=$('rgB').value;if(rgA&&rgB&&rgA>rgB){[rgA,rgB]=[rgB,rgA];$('rgA').value=rgA;$('rgB').value=rgB}render()};
 $('rgA').addEventListener('change',rgApply);$('rgB').addEventListener('change',rgApply);
