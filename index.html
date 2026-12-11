@@ -309,10 +309,7 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monos
   <div class="grab"></div>
   <h2 id="fxT">Nuevo gasto fijo</h2>
   <label class="fl">Nombre<input id="fxN" maxlength="60" placeholder="Ej. arriendo, plan del celular"></label>
-  <div class="f2">
-   <label class="fl">Monto<input id="fxM" inputmode="decimal" placeholder="$ 0"></label>
-   <label class="fl">Día de pago<input id="fxDia" type="number" inputmode="numeric" min="1" max="31" placeholder="1 a 31"></label>
-  </div>
+  <label class="fl">Monto mensual<input id="fxM" inputmode="decimal" placeholder="$ 0"></label>
   <p class="err" id="fxErr"></p>
   <div class="chips" id="fxC" role="radiogroup" aria-label="Categoría"></div>
   <div class="acts"><button type="button" class="btn del" id="fxDel" hidden>Eliminar</button><span class="sp"></span><button type="button" class="btn ghost" id="fxX">Cancelar</button><button class="btn acc">Guardar</button></div>
@@ -407,8 +404,11 @@ function render(){
  $('mes').textContent=monthLabel(view);
  if(!ready)return;
  applyTheme();
- const items=[...movs.values()].filter(x=>x.f&&x.f.startsWith(view));
- const gas=items.filter(x=>x.t==='g').reduce((a,x)=>a+x.m,0);
+ const items=[...movs.values()].filter(x=>x.f&&x.f.startsWith(view)&&!x.fx);
+ const FX=(cfg.fijos||[]).filter(f=>!f.desde||f.desde<=view).sort((a,b)=>b.m-a.m||a.n.localeCompare(b.n));
+ const fxTot=FX.reduce((a,f)=>a+f.m,0);
+ const gasDia=items.filter(x=>x.t==='g');
+ const gas=gasDia.reduce((a,x)=>a+x.m,0)+fxTot;
  const ing=items.filter(x=>x.t==='i').reduce((a,x)=>a+x.m,0);
  const pres=presOf(view),total=pres+ing,disp=total-gas;
  const[y,m]=view.split('-').map(Number),nd=new Date(y,m,0).getDate();
@@ -418,11 +418,7 @@ function render(){
  for(let d=1;d<=nd;d++){const s=isSun(y,m,d);if(!s)monNS++;if(d>=from){remAll++;if(!s)remNS++}}
  const sd=!!cfg.sd,rem=sd?remNS:remAll;
  const todaySun=isCur&&isSun(y,m,dNow);
- const FX=(cfg.fijos||[]).filter(f=>!f.desde||f.desde<=view).sort((a,b)=>a.dia-b.dia||a.n.localeCompare(b.n));
- const paidBy={};items.forEach(x=>{if(x.fx)paidBy[x.fx]=x});
- const fxTot=FX.reduce((a,f)=>a+f.m,0),fxPend=FX.filter(f=>!paidBy[f.id]).reduce((a,f)=>a+f.m,0);
- const libre=disp-(past?0:fxPend);
- const gasDia=items.filter(x=>x.t==='g'&&!x.fx);
+ const libre=disp;
 
  $('disp').textContent=fmt(disp);$('disp').classList.toggle('neg',disp<0);
  $('fPres').textContent=fmt(pres);$('fGas').textContent=fmt(gas);$('fIng').textContent=fmt(ing);
@@ -443,9 +439,9 @@ function render(){
 
  let msg;
  if(!total&&!gas)msg='Cuéntame con cuánta plata cuentas este mes para empezar.';
- else if(isCur)msg=libre>0?`Vas bien si gastas máximo ${fmt(libre/Math.max(rem,1))} por día${sd?' (sin domingos)':''}${fxPend?`, ya apartando ${fmt(fxPend)} de fijos`:''}.`:disp>0?`Con los fijos que faltan (${fmt(fxPend)}) no te queda plata para el día a día.`:disp===0?'Ya usaste toda la plata del mes.':`Te pasaste por ${fmt(-disp)}. Toca frenar los gastos.`;
+ else if(isCur)msg=libre>0?`Vas bien si gastas máximo ${fmt(libre/Math.max(rem,1))} por día${sd?' (sin domingos)':''}.`:disp===0?'Ya usaste toda la plata del mes.':`Te pasaste por ${fmt(-disp)}. Toca frenar los gastos.`;
  else if(past)msg=disp>=0?`Terminaste el mes con ${fmt(disp)} de sobra.`:`Gastaste ${fmt(-disp)} más de la plata que tenías.`;
- else msg=fxTot?`Tendrás ${fmt(total)}: ${fmt(fxTot)} para fijos y ${fmt(total-fxTot)} para el día a día.`:`Tendrás ${fmt(total)} para gastar este mes.`;
+ else msg=fxTot?`Tendrás ${fmt(total-fxTot)} para el día a día, ya descontados ${fmt(fxTot)} de fijos.`:`Tendrás ${fmt(total)} para gastar este mes.`;
  $('msg').textContent=msg;
  $('setup').hidden=!(pres===0&&ing===0&&!past);
  $('setupT').textContent=isCur?'¿Con cuánta plata cuentas este mes?':`¿Con cuánta plata cuentas en ${monthLabel(view).toLowerCase()}?`;
@@ -483,15 +479,15 @@ function render(){
   const lab=(d===1||d%5===0)&&d<nd-1||d===nd?`<em>${d}</em>`:'';
   return `<div class="d${v>lt&&target>0?' over':''}${sun?' sun':''}${v?' has':''}${isCur&&d===dNow?' now':''}${fut&&!v?' fut':''}" title="${sun?'Domingo ':'Día '}${d}: ${esc(fmt(v))}"><b style="height:${v/mx*100}%"></b>${lab}</div>`}).join('')
   +(target>0?`<div class="lim" style="bottom:calc(20px + ${target/mx}*(100% - 44px))"><span>${esc(fmt(target))}/día</span></div>`:'');
- $('dLeg').textContent=target>0?`Línea: meta diaria${sd?' sin domingos':''}${fxTot?', ya sin los fijos':''}. Naranja: días en que te pasaste. Los gastos fijos no salen aquí.`:'Cuando registres la plata del mes verás aquí la meta diaria.';
+ $('dLeg').textContent=target>0?`Línea: meta diaria${sd?' sin domingos':''}${fxTot?', ya sin los fijos':''}. Naranja: días en que te pasaste.`:'Cuando registres la plata del mes verás aquí la meta diaria.';
 
  /* fijos */
- $('fxh').innerHTML=FX.length?`<span>Total <b>${esc(fmt(fxTot))}</b></span><span>${past?'Mes cerrado':fxPend?`Por pagar <b>${esc(fmt(fxPend))}</b>`:'<b style="color:var(--green)">Todo pagado ✓</b>'}</span>`:'<span>Arriendo, servicios, planes… Se repiten cada mes y la app los aparta de tu presupuesto diario.</span>';
- $('fxList').innerHTML=FX.map(f=>{const pd=paidBy[f.id],k=CAT[f.c]||CAT.otros;
-  return `<div class="fxr${pd?' ok':''}">${icon(f.c)}<button class="t" data-fe="${esc(f.id)}"><b>${esc(f.n)}</b><small>${pd?'Pagado el '+(+pd.f.slice(8)):'Día '+f.dia} · ${esc(k[1])}</small></button><span class="amt">${esc(fmt(f.m))}</span><button class="pay${pd?' done':''}" data-fp="${esc(f.id)}" aria-label="${pd?'Desmarcar '+esc(f.n):'Marcar '+esc(f.n)+' como pagado'}">${pd?'✓ Pagado':'Pagar'}</button></div>`}).join('');
+ $('fxh').innerHTML=FX.length?`<span>Total <b>${esc(fmt(fxTot))}</b></span><span>Ya descontado del mes</span>`:'<span>Arriendo, servicios, planes… Se descuentan solos de tu plata al empezar cada mes.</span>';
+ $('fxList').innerHTML=FX.map(f=>{const k=CAT[f.c]||CAT.otros;
+  return `<div class="fxr">${icon(f.c)}<button class="t" data-fe="${esc(f.id)}"><b>${esc(f.n)}</b><small>${esc(k[1])}</small></button><span class="amt">${esc(fmt(f.m))}</span></div>`}).join('');
 
  /* categorías */
- const byC={};items.forEach(x=>{if(x.t==='g')byC[x.c]=(byC[x.c]||0)+x.m});
+ const byC={};gasDia.forEach(x=>{byC[x.c]=(byC[x.c]||0)+x.m});FX.forEach(f=>{byC[f.c]=(byC[f.c]||0)+f.m});
  const cs=Object.entries(byC).sort((a,b)=>b[1]-a[1]),cm=cs[0]?.[1]||1;
  $('cats').innerHTML=cs.length?cs.map(([c,v])=>{const k=CAT[c]||CAT.otros;return `<div class="cat">${icon(c)}<span class="n">${esc(k[1])}</span><span class="v">${esc(fmt(v))}<small>${Math.round(v/gas*100)}% del gasto</small></span><div class="b"><i style="width:${v/cm*100}%;background:${k[2]}"></i></div></div>`}).join('')
   :'<p class="empty">Aún no hay gastos este mes.</p>';
@@ -565,33 +561,25 @@ $('rsOk').onclick=()=>{try{const o=JSON.parse($('rsTxt').value);if(!o.movs||!o.c
 /* ---------- gastos fijos ---------- */
 let fxEdit=null;
 function openFx(f){fxEdit=f||null;$('fxT').textContent=f?'Editar gasto fijo':'Nuevo gasto fijo';
- $('fxN').value=f?.n||'';$('fxM').value=f?(DEC0.has(cfg.cur)?f.m.toLocaleString(LOC[cfg.cur]):String(f.m)):'';$('fxDia').value=f?.dia||'';
+ $('fxN').value=f?.n||'';$('fxM').value=f?(DEC0.has(cfg.cur)?f.m.toLocaleString(LOC[cfg.cur]):String(f.m)):'';
  const cur=f?.c||'casa';$('fxC').innerHTML=GASTO.map(c=>`<label><input type="radio" name="fxcat" value="${c[0]}"${c[0]===cur?' checked':''}><span class="c">${icon(c[0])}${c[1]}</span></label>`).join('');
  $('fxErr').textContent='';$('fxDel').hidden=!f;$('fxD').showModal()}
 liveFmt($('fxM'));
 $('fxAdd').onclick=()=>openFx();
 $('fxX').onclick=()=>$('fxD').close();
 $('fxF').addEventListener('submit',e=>{e.preventDefault();
- const n=$('fxN').value.trim(),m=parse($('fxM').value),dia=Math.round(+$('fxDia').value);
+ const n=$('fxN').value.trim(),m=parse($('fxM').value);
  if(!n){$('fxErr').textContent='Ponle un nombre.';return}
  if(!(m>0)){$('fxErr').textContent='Escribe un monto mayor que cero.';return}
- if(!(dia>=1&&dia<=31)){$('fxErr').textContent='El día de pago va de 1 a 31.';return}
  const c=document.querySelector('[name=fxcat]:checked')?.value||'otros';
  const list=(cfg.fijos||[]).slice();
- if(fxEdit){const i=list.findIndex(x=>x.id===fxEdit.id);list[i]={...fxEdit,n,m,dia,c}}
- else list.push({id:'f'+Date.now().toString(36),n,m,dia,c,desde:view});
+ if(fxEdit){const i=list.findIndex(x=>x.id===fxEdit.id);list[i]={...fxEdit,n,m,c}}
+ else list.push({id:'f'+Date.now().toString(36),n,m,c,desde:view});
  cfg.fijos=list;$('fxD').close();saveCfg();toast(fxEdit?'Gasto fijo actualizado':'Gasto fijo agregado')});
 $('fxDel').onclick=()=>{const f=fxEdit,old=(cfg.fijos||[]).slice();cfg.fijos=old.filter(x=>x.id!==f.id);$('fxD').close();saveCfg();toast('Gasto fijo eliminado',()=>{cfg.fijos=old;saveCfg()})};
 $('fxList').addEventListener('click',e=>{
  const ed=e.target.closest('[data-fe]');if(ed){const f=(cfg.fijos||[]).find(x=>x.id===ed.dataset.fe);if(f)openFx(f);return}
- const pb=e.target.closest('[data-fp]');if(!pb)return;
- const f=(cfg.fijos||[]).find(x=>x.id===pb.dataset.fp);if(!f)return;
- const pd=[...movs.values()].find(x=>x.fx===f.id&&x.f.startsWith(view));
- if(pd){delMov(pd.id);toast(`${f.n}: desmarcado`,()=>saveMov(pd));return}
- const[y,m]=view.split('-').map(Number),nd=new Date(y,m,0).getDate(),tdy=today();
- let d=view+'-'+pad(Math.min(f.dia,nd));if(view===ymOf(tdy))d=tdy;
- const o={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:'g',m:f.m,c:f.c,n:f.n,f:d,ts:Date.now(),fx:f.id};
- saveMov(o);toast(`${f.n} pagado`,()=>delMov(o.id))});
+});
 
 /* ---------- navegación y avisos ---------- */
 $('prev').onclick=()=>{view=shiftYm(view,-1);render()};
