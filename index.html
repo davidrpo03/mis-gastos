@@ -686,8 +686,7 @@ function render(){
  const gas=gasDia.reduce((a,x)=>a+x.m,0)+fxTot;
  const ing=items.filter(x=>x.t==='i').reduce((a,x)=>a+x.m,0);
  const AH=metasOf(view),ahoTot=AH.reduce((a,x)=>a+x.m,0);
- const lnet=loanNet(view);
- const pres=presOf(view),total=pres+ing,disp=total-gas-ahoTot+lnet;
+ const pres=presOf(view),total=pres+ing,disp=total-gas-ahoTot;
  const[y,m]=view.split('-').map(Number),nd=new Date(y,m,0).getDate();
  const isCur=view===curYm,past=view<curYm,dNow=isCur?new Date().getDate():past?nd:0;
  const from=isCur?dNow:1;
@@ -719,7 +718,6 @@ function render(){
  else if(isCur)msg=libre>0?`Vas bien si gastas máximo ${fmt(libre/Math.max(rem,1))} por día${sd?' (sin domingos)':''}.`:disp===0?'Ya usaste toda la plata del mes.':`Te pasaste por ${fmt(-disp)}. Toca frenar los gastos.`;
  else if(past)msg=disp>=0?`Terminaste el mes con ${fmt(disp)} de sobra.`:`Gastaste ${fmt(-disp)} más de la plata que tenías.`;
  else msg=(fxTot||ahoTot)?`Tendrás ${fmt(total-fxTot-ahoTot)} para el día a día, ya descontados ${[fxTot?fmt(fxTot)+' de fijos':'',ahoTot?fmt(ahoTot)+' de ahorro':''].filter(Boolean).join(' y ')}.`:`Tendrás ${fmt(total)} para gastar este mes.`;
- if(lnet)msg+=` Incluye préstamos: ${lnet>0?'+':'−'}${fmt(Math.abs(lnet))}.`;
  $('msg').textContent=msg;
  $('setup').hidden=!(pres===0&&ing===0&&!past);
  $('setupT').textContent=isCur?'¿Con cuánta plata cuentas este mes?':`¿Con cuánta plata cuentas en ${monthLabel(view).toLowerCase()}?`;
@@ -785,7 +783,7 @@ function render(){
    <div class="ac"><span class="num">${pend?esc(fmt(pend)):'Saldado ✓'}</span><span>${pend?(dado?'te debe':'le debes')+(paid?' · abonado '+esc(fmt(paid)):''):''}</span></div>
    ${paid&&pend?`<div class="meter"><span style="width:${paid/x.m*100}%"></span></div>`:''}</button>`};
   const act=L.filter(x=>prPend(x)>0),done=L.filter(x=>!prPend(x));
-  $('prList').innerHTML=(act.length?act.map(card).join(''):'<p class="legend" style="margin:0 2px 10px">Lleva la cuenta de la plata que prestas o que te prestan, con sus abonos. No cuenta como gasto ni como ingreso.</p>')
+  $('prList').innerHTML=(act.length?act.map(card).join(''):'<p class="legend" style="margin:0 2px 10px">Lleva la cuenta de la plata que prestas o que te prestan, con sus abonos. No cambia tu plata disponible del mes.</p>')
    +(done.length?`<details class="saldados"><summary>Saldados (${done.length})</summary>${done.map(card).join('')}</details>`:'');}
 
  /* resumen del año */
