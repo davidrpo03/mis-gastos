@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Mis gastos</title>
-<meta name="theme-color" content="#141619">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis gastos">
@@ -12,7 +12,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<meta name="claude:search" content="Aplicación móvil para anotar gastos e ingresos del día a día y controlar la plata del mes. Muestra la plata disponible, cuánto se puede gastar por día contando o sin contar los domingos, gráfica de gasto diario y reparto por categorías con íconos. Parecida a una billetera o app de finanzas personales, en modo oscuro grafito con acento azul acero.">
+<link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="claude:search" content="Aplicación móvil para anotar gastos e ingresos del día a día y controlar la plata del mes. Muestra la plata disponible, cuánto se puede gastar por día contando o sin contar los domingos, gráfica de gasto diario y reparto por categorías con íconos. Parecida a una billetera o app de finanzas personales, en negro con tipografía Geist y acento azul eléctrico.">
 <style>
 :root{color-scheme:dark;
 --bg:#141619;--card:#1e2126;--card2:#2a2e34;--fill:rgb(255 255 255/.08);--sep:#30343b;
@@ -294,6 +296,35 @@ main.tabin{animation:tabIn .3s cubic-bezier(.2,.9,.25,1)}
 @keyframes tabIn{from{opacity:0;transform:translateY(8px)}}
 .tagfx{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--sep);border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:1px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- estilo Geist azul ---------- */
+@font-face{font-family:Geist;src:url(fonts/Geist-Variable.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(fonts/GeistMono-Variable.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--sf:Geist,-apple-system,system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,SFMono-Regular,monospace;
+--bg:#000;--card:#0a0a0a;--card2:#161b22;--fill:#1f1f1f;--sep:#232323;--ink:#ededed;--mute:#a1a1a1;--mute2:#333;--blue:#3291ff;--green:#3ecf8e;--orange:#f5a623;--red:#ff5b5b}
+.big,.num,.amt,.v,.pr .p,.fig b,#fM,.cdh .num,.donut .c b,.dh span:last-child{font-family:var(--mono)!important;letter-spacing:-.03em!important}
+h2{font-size:14px!important;font-weight:500!important;color:var(--mute)!important;letter-spacing:0!important}
+.pt{font-weight:600!important;letter-spacing:-.04em!important}
+.sum,.card,.dc,.grp,.ahc,.alert{box-shadow:none!important;border:1px solid var(--sep)!important;border-radius:12px!important}
+.alert{border-left:3px solid var(--orange)!important}.alert.ok{border-left-color:var(--green)!important}
+.ic{border-radius:8px!important;background:rgb(0 112 243/.12)!important;color:#52a9ff!important}.cat .ic{color:#52a9ff!important}
+.tabs{background:rgb(0 0 0/.85)!important;border-top:1px solid var(--sep)!important}
+.tabs .fab{background:#0070f3!important;color:#fff!important;box-shadow:0 8px 24px rgb(0 112 243/.35),0 0 0 6px #000!important}
+.btn.acc,.alert .ac button:not(.l),.fxr .pay{background:#0070f3!important;color:#fff!important}
+.dc[aria-pressed=true]{border-color:#0070f3!important;box-shadow:none!important}.dc .tag{color:#52a9ff!important}
+.dc .num small{display:block;font-family:var(--sf);font-size:13px;letter-spacing:0;margin-top:2px}
+.seg{background:#0a0a0a!important;border:1px solid var(--sep)}.seg button[aria-pressed=true]{background:#0070f3!important;color:#fff!important;box-shadow:none!important}
+.chips .c{background:#0a0a0a!important;border:1px solid var(--sep)}.chips input:checked+.c{box-shadow:inset 0 0 0 2px #0070f3!important}
+.chips input:checked+.c .ic{background:#0070f3!important;color:#fff!important}
+.cat .b i{background:#0070f3!important}.meter span{background:#0070f3}.meter span.hot{background:var(--orange)}
+.days .d b{background:#0070f3}.days .d.over b{background:var(--orange)}.days .d.fut b,.days .d.sun b{background:#161b22}
+dialog{background:#0a0a0a!important;border:1px solid var(--sep)!important;border-bottom:0!important}
+input,select,textarea{background:#000!important;border:1px solid var(--sep)!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #0070f3!important;outline-offset:0}
+#fM{border:0!important;border-bottom:1px solid var(--sep)!important;background:transparent!important;font-size:40px!important;font-weight:600;border-radius:0!important}
+#fM:focus{outline:0!important;border-bottom-color:#0070f3!important}
+dialog h2{font-size:20px!important;font-weight:600!important;color:var(--ink)!important;letter-spacing:-.02em!important}
+.donut circle:nth-of-type(2){stroke:#0070f3}.donut circle:nth-of-type(3){stroke:#3291ff}.donut circle:nth-of-type(4){stroke:#52a9ff}.donut circle:nth-of-type(5){stroke:#79bcff}.donut circle:nth-of-type(6){stroke:#a8d4ff}.donut circle:nth-of-type(7){stroke:#d3e9ff}.donut circle:nth-of-type(8){stroke:#e8f3ff}.donut circle:nth-of-type(9){stroke:#f2f8ff}
 </style>
 </head>
 <body>
