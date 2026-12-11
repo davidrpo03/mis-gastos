@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mis gastos</title>
-<meta name="theme-color" content="#f2f2f7">
+<meta name="theme-color" content="#141619">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis gastos">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<meta name="claude:search" content="Aplicación móvil para anotar gastos e ingresos del día a día y controlar la plata del mes. Muestra la plata disponible, cuánto se puede gastar por día contando o sin contar los domingos, gráfica de gasto diario y reparto por categorías con íconos. Parecida a una billetera o app de finanzas personales, al estilo de iOS en modo claro: fondo gris muy claro, tarjetas blancas y acento azul.">
+<meta name="claude:search" content="Aplicación móvil para anotar gastos e ingresos del día a día y controlar la plata del mes. Muestra la plata disponible, cuánto se puede gastar por día contando o sin contar los domingos, gráfica de gasto diario y reparto por categorías con íconos. Parecida a una billetera o app de finanzas personales, en modo oscuro grafito con acento azul acero.">
 <style>
-:root{color-scheme:light;
---bg:#f2f2f7;--card:#fff;--card2:#e9e9ee;--fill:rgb(118 118 128/.14);--sep:#d1d1d6;
---ink:#000;--mute:#6e6e73;--mute2:#c7c7cc;
---blue:#007aff;--green:#248a3d;--orange:#e07b00;--red:#d70015;
+:root{color-scheme:dark;
+--bg:#141619;--card:#1e2126;--card2:#2a2e34;--fill:rgb(255 255 255/.08);--sep:#30343b;
+--ink:#eceef1;--mute:#9aa1ab;--mute2:#4a4f57;
+--blue:#8fb3d6;--green:#7cc29a;--orange:#e3a55c;--red:#e07a6a;
 --sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif}
-:root[data-theme]{color-scheme:light}
+:root[data-theme]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;padding-top:env(safe-area-inset-top);background:var(--bg);color:var(--ink);font:17px/1.4 var(--sf);letter-spacing:-.01em;overflow-x:clip;padding-bottom:110px;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
@@ -138,8 +138,8 @@ input,select{background:var(--bg);border:0;border-radius:10px;padding:10px 12px;
 input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
 .btn{min-height:44px;border:0;border-radius:12px;padding:10px 18px;font-weight:600;font-size:17px}
 .btn:active{opacity:.7}
-.btn.acc{background:var(--blue);color:#fff}
-.ic{background:var(--bg)!important}
+.btn.acc{background:var(--blue);color:#141619}
+.ic{background:var(--card2)!important;color:#c9d6e3}
 .btn.ghost{background:var(--card2);color:var(--blue)}
 .btn.del{background:transparent;color:var(--red);padding-inline:8px}
 .setup h2{margin-bottom:6px;font-size:20px}
@@ -147,20 +147,20 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>input{flex:1 1 180px}
 
-.dock{position:fixed;left:0;right:0;bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom))!important;background:rgb(249 249 251/.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding:10px 16px 16px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom))!important;background:rgb(20 22 25/.85);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding:10px 16px 16px}
 .dock .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;padding:0}
 .dock .btn{min-height:50px;border-radius:14px}
 .dock .btn:disabled{opacity:.4}
 
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max-width:560px;border-radius:14px 14px 0 0;margin:auto auto 0;max-height:92vh}
 @media(min-width:600px){dialog{border-radius:14px;margin:auto}}
-dialog::backdrop{background:rgb(0 0 0/.3)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
 dialog form{padding:18px 16px 22px;display:grid;gap:14px}
 dialog h2{margin:0;font-size:20px;text-align:center}
 .grab{width:36px;height:5px;border-radius:3px;background:var(--mute2);margin:-8px auto 0}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:9px;padding:2px}
 .seg button{border:0;background:transparent;border-radius:7px;min-height:34px;font-size:15px;font-weight:500}
-.seg button[aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 3px 8px rgb(0 0 0/.12),0 1px 1px rgb(0 0 0/.04)}
+.seg button[aria-pressed=true]{background:var(--card2);font-weight:600;box-shadow:0 2px 6px rgb(0 0 0/.3)}
 #fM{font-size:44px;font-weight:700;line-height:1.1;text-align:center;padding:10px;background:transparent;letter-spacing:-.02em}
 #fM:focus{outline:0}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -168,9 +168,9 @@ dialog h2{margin:0;font-size:20px;text-align:center}
 .chips input{position:absolute;opacity:0;width:1px;height:1px}
 .chips .c{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;font-size:12px;text-align:center;line-height:1.2;background:var(--bg);height:100%;box-shadow:inset 0 0 0 2px transparent}
 .chips input:checked+.c{box-shadow:inset 0 0 0 2px var(--blue);font-weight:600}
-.chips input:checked+.c .ic{background:var(--blue);color:#fff}
+.chips input:checked+.c .ic{background:var(--blue)!important;color:#141619}
 .chips input:focus-visible+.c{outline:3px solid var(--blue)}
-.chips .ic{background:#fff}
+.chips .ic{background:var(--card2)}
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .fl{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .acts{display:flex;gap:8px;align-items:center}
@@ -179,9 +179,9 @@ dialog h2{margin:0;font-size:20px;text-align:center}
 .chk{display:flex;gap:10px;align-items:center;font-size:15px}
 .chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--green)}
 textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monospace;background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:8px}
-#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:rgb(28 28 30/.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;border-radius:999px;padding:6px 8px 6px 18px;display:flex;gap:6px;align-items:center;font-size:15px;font-weight:500;max-width:calc(100% - 32px)}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#eceef1;color:#141619;border-radius:999px;padding:6px 8px 6px 18px;display:flex;gap:6px;align-items:center;font-size:15px;font-weight:500;max-width:calc(100% - 32px)}
 #toast[hidden]{display:none}
-#toast button{background:transparent;border:0;color:#0a84ff;font-weight:600;min-height:40px;padding:0 10px}
+#toast button{background:transparent;border:0;color:#35557d;font-weight:600;min-height:40px;padding:0 10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
