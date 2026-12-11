@@ -107,7 +107,19 @@ h2{font-size:22px;font-weight:700;margin:0 0 10px;letter-spacing:-.02em}
 .ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--card2);color:var(--ink)}
 .ic svg{width:18px;height:18px}
 .cat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0}
-.cat{position:relative}
+.cat{position:relative;width:100%;border:0;background:transparent;text-align:start;cursor:pointer;transition:opacity .15s}
+.cat:active{opacity:.6}
+.cdh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 2px 6px}
+.cdh .num{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.cdh small{color:var(--mute);font-size:14px;text-align:end}
+.cdl{background:rgb(0 0 0/.2);border-radius:14px;overflow:hidden;max-height:52vh;overflow-y:auto}
+.cdr{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;border:0;background:transparent;text-align:start;padding:10px 14px;min-height:56px;position:relative}
+.cdr+.cdr::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:.5px solid var(--sep)}
+.cdr .dd{color:var(--mute);font-size:14px;line-height:1.2}
+.cdr .dd b{display:block;color:var(--ink);font-size:17px;font-weight:600}
+.cdr .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:400;overflow:hidden;line-height:1.3}.cdr .tx small{display:block;color:var(--mute);font-size:13px}
+.cdr .am{font-weight:600;white-space:nowrap}
+button.cdr:active{background:var(--card2)}
 .cat+.cat::before{content:"";position:absolute;top:0;left:44px;right:0;border-top:.5px solid var(--sep)}
 .cat .n{font-size:17px}
 .cat .v{font-size:17px;font-weight:600;text-align:end;white-space:nowrap}
@@ -420,6 +432,17 @@ html{-webkit-text-size-adjust:100%}
  </form>
 </dialog>
 
+<dialog id="catD" aria-labelledby="cdT">
+ <form id="cdF" novalidate>
+  <div class="grab"></div>
+  <h2 id="cdT" tabindex="-1" autofocus>Categoría</h2>
+  <div class="cdh"><span class="num" id="cdTot"></span><small id="cdSub"></small></div>
+  <div class="cdl" id="cdL"></div>
+  <p class="legend" id="cdLeg">Toca un gasto para editarlo.</p>
+  <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="cdX">Cerrar</button></div>
+ </form>
+</dialog>
+
 <dialog id="set" aria-labelledby="sT">
  <form id="sFrm" novalidate>
   <div class="grab"></div>
@@ -653,7 +676,7 @@ function render(){
  /* categorías */
  const byC={};gasDia.forEach(x=>{byC[x.c]=(byC[x.c]||0)+x.m});FX.forEach(f=>{byC[f.c]=(byC[f.c]||0)+f.m});
  const cs=Object.entries(byC).sort((a,b)=>b[1]-a[1]),cm=cs[0]?.[1]||1;
- $('cats').innerHTML=cs.length?cs.map(([c,v])=>{const k=CAT[c]||CAT.otros;return `<div class="cat">${icon(c)}<span class="n">${esc(k[1])}</span><span class="v">${esc(fmt(v))}<small>${Math.round(v/gas*100)}% del gasto</small></span><div class="b"><i style="width:${v/cm*100}%;background:${k[2]}"></i></div></div>`}).join('')
+ $('cats').innerHTML=cs.length?cs.map(([c,v])=>{const k=CAT[c]||CAT.otros;const pc=v/gas*100;return `<button class="cat" data-cat="${esc(c)}">${icon(c)}<span class="n">${esc(k[1])}</span><span class="v">${esc(fmt(v))}<small>${pc>0&&pc<1?'menos de 1':Math.round(pc)}% del gasto</small></span><div class="b"><i style="width:${v/cm*100}%;background:${k[2]}"></i></div></button>`}).join('')
   :'<p class="empty">Aún no hay gastos este mes.</p>';
 
  /* movimientos */
@@ -734,6 +757,23 @@ function applyImport(txt){try{const o=JSON.parse(txt);
   lsSave();closeSheet($('set'));render();toast(n===1?'Listo: 1 cambio aplicado':`Listo: ${n} cambios aplicados`);return}
  if(!o.movs||!o.cfg)throw 0;movs=new Map(Object.entries(o.movs));cfg={...cfg,...o.cfg};lsSave();closeSheet($('set'));render();toast('Respaldo restaurado')}catch(e){toast('Ese texto no es un respaldo válido')}};
 $('rsOk').onclick=()=>applyImport($('rsTxt').value);
+/* ---------- desglose por categoría ---------- */
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
+function openCat(c){const k=CAT[c]||CAT.otros;
+ const it=[...movs.values()].filter(x=>x.f&&x.f.startsWith(view)&&!x.fx&&x.t==='g'&&x.c===c).sort((a,b)=>b.f.localeCompare(a.f)||b.ts-a.ts);
+ const fx=(cfg.fijos||[]).filter(f=>(!f.desde||f.desde<=view)&&f.c===c);
+ const tot=it.reduce((a,x)=>a+x.m,0)+fx.reduce((a,f)=>a+f.m,0),n=it.length+fx.length;
+ $('cdT').textContent=k[1]+' · '+monthLabel(view).toLowerCase();
+ $('cdTot').textContent=fmt(tot);$('cdSub').textContent=plural(n,'gasto','gastos')+(it.length>1?' · promedio '+fmt(Math.round(it.reduce((a,x)=>a+x.m,0)/it.length)):'');
+ const rows=fx.map(f=>`<div class="cdr"><span class="dd"><b>${f.dia||'—'}</b>fijo</span><span class="tx"><b>${esc(f.n)}</b><small>Gasto fijo, se descuenta al inicio del mes</small></span><span class="am">${esc(fmt(f.m))}</span></div>`)
+  .concat(it.map(x=>{const[a,b,d]=x.f.split('-').map(Number);return `<button type="button" class="cdr" data-mv="${esc(x.id)}"><span class="dd"><b>${d}</b>${DOW[new Date(a,b-1,d).getDay()]}</span><span class="tx"><b>${esc(x.n||k[1])}</b><small>${esc(d+' '+MES[b-1].toLowerCase())}</small></span><span class="am">${esc(fmt(x.m))}</span></button>`}));
+ $('cdL').innerHTML=rows.join('')||'<p class="empty">Sin gastos en esta categoría.</p>';
+ $('cdLeg').hidden=!it.length;openSheet($('catD'))}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)openCat(b.dataset.cat)});
+$('cdX').onclick=()=>closeSheet($('catD'));
+$('cdL').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b||!movs.has(b.dataset.mv))return;const o=movs.get(b.dataset.mv);
+ const d=$('catD');d.close();openMov(null,o)});
+
 /* ---------- ahorros: menú ---------- */
 let ahEdit=null;
 const mval=v=>v?(DEC0.has(cfg.cur)?v.toLocaleString(LOC[cfg.cur]):String(v)):'';
