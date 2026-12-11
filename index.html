@@ -363,7 +363,7 @@ async function saveCfg(){fmtC={};render();
 async function init(){
  S.mode='local';lsLoad();ready=true;enable();render();
  $('store').textContent='Tus datos se guardan en este celular. Haz un respaldo de vez en cuando desde Ajustes.';
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 }
 function enable(){$('addG').disabled=false;$('addI').disabled=false}
 
