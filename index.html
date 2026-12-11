@@ -187,7 +187,7 @@ main.swap{animation:swap .35s cubic-bezier(.2,.9,.25,1)}
 .seg button[aria-pressed=true]{background:var(--card2);font-weight:600;box-shadow:0 2px 6px rgb(0 0 0/.3)}
 #fM{font-size:44px;font-weight:700;line-height:1.1;text-align:center;padding:10px;background:transparent;letter-spacing:-.02em}
 #fM:focus{outline:0}
-.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .chips label{position:relative}
 .chips input{position:absolute;opacity:0;width:1px;height:1px}
 .chips .c{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;font-size:12px;text-align:center;line-height:1.2;background:var(--bg);height:100%;box-shadow:inset 0 0 0 2px transparent}
@@ -463,9 +463,9 @@ const IC={
  regalo:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-4-6-3.5-4 0M12 7c1.5-4 6-3.5 4 0',
  otro_i:'M12 4v14M6 12l6 6 6-6',
  ahorro:'M5 11a7 6 0 0 1 13-2h2v4l-2 1v3h-3v-2H9v2H6v-3a6 6 0 0 1-1-3zM15 10h.01M10 6.5a3 3 0 0 1 4 0'};
-const GASTO=[['comida','Comida','#ff7a1a'],['didi','DiDi/Uber','#2b97d6'],['bus','Bus/metro','#2b97d6'],['gasolina','Gasolina','#2b97d6'],['salud','Salud','#e0475b'],['ocio','Salidas y ocio','#d99a00'],['compras','Compras','#c05bc2'],['deudas','Deudas','#5f7184'],['otros','Otros','#8b9cb0']];
+const GASTO=[['comida','Comida','#ff7a1a'],['didi','DiDi/Uber','#2b97d6'],['bus','Bus/metro','#2b97d6'],['gasolina','Gasolina','#2b97d6'],['salud','Salud','#e0475b'],['ocio','Salidas y ocio','#d99a00'],['compras','Compras','#c05bc2'],['otros','Otros','#8b9cb0']];
 const INGRESO=[['salario','Salario','#178553'],['extra','Trabajo extra','#22a06b'],['regalo','Regalo','#2fae74'],['otro_i','Otro ingreso','#3fba82']];
-const LEGACY=[['mercado','Mercado','#2f9e6e'],['transporte','Transporte','#2b97d6'],['casa','Casa y servicios','#6c63d9']];
+const LEGACY=[['mercado','Mercado','#2f9e6e'],['deudas','Deudas','#5f7184'],['transporte','Transporte','#2b97d6'],['casa','Casa y servicios','#6c63d9']];
 const CAT=Object.fromEntries([...GASTO,...INGRESO,...LEGACY,['ahorro','Ahorro','#7cc29a']].map(c=>[c[0],c]));
 const icon=(c,sz)=>{const k=CAT[c]||CAT.otros;return `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${c==='otros'?3.2:2}" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k[0]]||IC.otros}"/></svg></span>`};
 const DEC0=new Set(['COP','CLP','ARS']);
