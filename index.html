@@ -180,8 +180,21 @@ dialog h2{margin:0;font-size:20px;text-align:center}
 .chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--green)}
 textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monospace;background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:8px}
 #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#eceef1;color:#141619;border-radius:999px;padding:6px 8px 6px 18px;display:flex;gap:6px;align-items:center;font-size:15px;font-weight:500;max-width:calc(100% - 32px)}
-#toast[hidden]{display:none}
+#toast{width:max-content}#toast[hidden]{display:none}
 #toast button{background:transparent;border:0;color:#35557d;font-weight:600;min-height:40px;padding:0 10px}
+.fxr{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:60px;position:relative}
+.fxr+.fxr::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:.5px solid var(--sep)}
+.fxr .t{flex:1;text-align:start;background:transparent;border:0;padding:6px 0;min-height:44px}
+.fxr .t b{display:block;font-weight:400}
+.fxr .t small{display:block;color:var(--mute);font-size:14px}
+.fxr .amt{font-size:16px;font-weight:500;white-space:nowrap}
+.fxr .pay{border:0;border-radius:999px;min-height:36px;padding:6px 14px;font-size:14px;font-weight:600;background:var(--blue);color:#141619;white-space:nowrap}
+.fxr .pay.done{background:transparent;color:var(--green);padding-inline:8px}
+.fxr.ok .t b,.fxr.ok .amt{color:var(--mute)}
+.fxh{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px;margin:-4px 2px 10px}
+.fxh b{color:var(--ink);font-weight:600}
+.fxadd{width:100%;border:0;background:transparent;color:var(--blue);font-weight:600;min-height:50px;border-top:.5px solid var(--sep);font-size:16px}
+.tagfx{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--sep);border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:1px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -237,6 +250,12 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monos
   </div>
  </section>
 
+ <section id="fijosS">
+  <h2>Gastos fijos</h2>
+  <div class="fxh" id="fxh"></div>
+  <div class="grp"><div id="fxList"></div><button class="fxadd" id="fxAdd">+ Agregar gasto fijo</button></div>
+ </section>
+
  <section id="hoyS">
   <h2>Hoy</h2>
   <div class="card today">
@@ -282,6 +301,21 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,SFMono-Regular,monos
    <label class="fl">Fecha<input id="fF" type="date"></label>
   </div>
   <div class="acts"><button type="button" class="btn del" id="fDel" hidden>Eliminar</button><span class="sp"></span><button type="button" class="btn ghost" id="fX">Cancelar</button><button class="btn acc" id="fOk">Guardar</button></div>
+ </form>
+</dialog>
+
+<dialog id="fxD" aria-labelledby="fxT">
+ <form id="fxF" novalidate>
+  <div class="grab"></div>
+  <h2 id="fxT">Nuevo gasto fijo</h2>
+  <label class="fl">Nombre<input id="fxN" maxlength="60" placeholder="Ej. arriendo, plan del celular"></label>
+  <div class="f2">
+   <label class="fl">Monto<input id="fxM" inputmode="decimal" placeholder="$ 0"></label>
+   <label class="fl">Día de pago<input id="fxDia" type="number" inputmode="numeric" min="1" max="31" placeholder="1 a 31"></label>
+  </div>
+  <p class="err" id="fxErr"></p>
+  <div class="chips" id="fxC" role="radiogroup" aria-label="Categoría"></div>
+  <div class="acts"><button type="button" class="btn del" id="fxDel" hidden>Eliminar</button><span class="sp"></span><button type="button" class="btn ghost" id="fxX">Cancelar</button><button class="btn acc">Guardar</button></div>
  </form>
 </dialog>
 
@@ -384,6 +418,11 @@ function render(){
  for(let d=1;d<=nd;d++){const s=isSun(y,m,d);if(!s)monNS++;if(d>=from){remAll++;if(!s)remNS++}}
  const sd=!!cfg.sd,rem=sd?remNS:remAll;
  const todaySun=isCur&&isSun(y,m,dNow);
+ const FX=(cfg.fijos||[]).filter(f=>!f.desde||f.desde<=view).sort((a,b)=>a.dia-b.dia||a.n.localeCompare(b.n));
+ const paidBy={};items.forEach(x=>{if(x.fx)paidBy[x.fx]=x});
+ const fxTot=FX.reduce((a,f)=>a+f.m,0),fxPend=FX.filter(f=>!paidBy[f.id]).reduce((a,f)=>a+f.m,0);
+ const libre=disp-(past?0:fxPend);
+ const gasDia=items.filter(x=>x.t==='g'&&!x.fx);
 
  $('disp').textContent=fmt(disp);$('disp').classList.toggle('neg',disp<0);
  $('fPres').textContent=fmt(pres);$('fGas').textContent=fmt(gas);$('fIng').textContent=fmt(ing);
@@ -404,16 +443,16 @@ function render(){
 
  let msg;
  if(!total&&!gas)msg='Cuéntame con cuánta plata cuentas este mes para empezar.';
- else if(isCur)msg=disp>0?`Vas bien si gastas máximo ${fmt(disp/Math.max(rem,1))} por día${sd?' (sin domingos)':''}.`:disp===0?'Ya usaste toda la plata del mes.':`Te pasaste por ${fmt(-disp)}. Toca frenar los gastos.`;
+ else if(isCur)msg=libre>0?`Vas bien si gastas máximo ${fmt(libre/Math.max(rem,1))} por día${sd?' (sin domingos)':''}${fxPend?`, ya apartando ${fmt(fxPend)} de fijos`:''}.`:disp>0?`Con los fijos que faltan (${fmt(fxPend)}) no te queda plata para el día a día.`:disp===0?'Ya usaste toda la plata del mes.':`Te pasaste por ${fmt(-disp)}. Toca frenar los gastos.`;
  else if(past)msg=disp>=0?`Terminaste el mes con ${fmt(disp)} de sobra.`:`Gastaste ${fmt(-disp)} más de la plata que tenías.`;
- else msg=`Tendrás ${fmt(total)} para gastar este mes.`;
+ else msg=fxTot?`Tendrás ${fmt(total)}: ${fmt(fxTot)} para fijos y ${fmt(total-fxTot)} para el día a día.`:`Tendrás ${fmt(total)} para gastar este mes.`;
  $('msg').textContent=msg;
  $('setup').hidden=!(pres===0&&ing===0&&!past);
  $('setupT').textContent=isCur?'¿Con cuánta plata cuentas este mes?':`¿Con cuánta plata cuentas en ${monthLabel(view).toLowerCase()}?`;
 
  /* presupuesto diario */
  $('dailyS').hidden=past||!total;
- const base=Math.max(disp,0);
+ const base=Math.max(libre,0);
  $('dAllV').innerHTML=`${esc(fmt(remAll?base/remAll:0))}<small> /día</small>`;
  $('dNoSunV').innerHTML=`${esc(fmt(remNS?base/remNS:0))}<small> /día</small>`;
  const q1=isCur?'que quedan':'del mes',domingos=remAll-remNS;
@@ -423,11 +462,11 @@ function render(){
  $('dailySub').textContent=isCur?'Desde hoy hasta fin de mes. Toca una opción para usarla.':'Para todo el mes. Toca una opción para usarla.';
 
  /* hoy */
- const gHoy=items.filter(x=>x.t==='g'&&x.f===tdy).reduce((a,x)=>a+x.m,0);
+ const gHoy=gasDia.filter(x=>x.f===tdy).reduce((a,x)=>a+x.m,0);
  $('hoyS').hidden=!isCur;
  if(isCur){
   let lim;
-  if(sd&&todaySun){lim=0}else{lim=Math.max(0,(disp+gHoy)/Math.max(rem,1))}
+  if(sd&&todaySun){lim=0}else{lim=Math.max(0,(libre+gHoy)/Math.max(rem,1))}
   $('hoy').textContent=fmt(gHoy);
   if(sd&&todaySun)$('hoyTxt').textContent='Hoy es domingo: día sin gastos';
   else $('hoyTxt').textContent=total?`de ${fmt(lim)} que te tocan hoy`:'gastado hoy';
@@ -438,13 +477,18 @@ function render(){
   $('hoyBar').style.width=hp+'%';$('hoyBar').classList.toggle('hot',gHoy>lim)}
 
  /* gráfica */
- const per=Array(nd).fill(0);items.forEach(x=>{if(x.t==='g')per[+x.f.slice(8)-1]+=x.m});
- const target=total/(sd?monNS:nd),mx=Math.max(...per,target*1.25,1);
+ const per=Array(nd).fill(0);gasDia.forEach(x=>{per[+x.f.slice(8)-1]+=x.m});
+ const target=Math.max(0,total-fxTot)/(sd?monNS:nd),mx=Math.max(...per,target*1.25,1);
  $('days').innerHTML=per.map((v,i)=>{const d=i+1,fut=isCur?d>dNow:!past,sun=isSun(y,m,d),lt=sd&&sun?0:target;
   const lab=(d===1||d%5===0)&&d<nd-1||d===nd?`<em>${d}</em>`:'';
   return `<div class="d${v>lt&&target>0?' over':''}${sun?' sun':''}${v?' has':''}${isCur&&d===dNow?' now':''}${fut&&!v?' fut':''}" title="${sun?'Domingo ':'Día '}${d}: ${esc(fmt(v))}"><b style="height:${v/mx*100}%"></b>${lab}</div>`}).join('')
   +(target>0?`<div class="lim" style="bottom:calc(20px + ${target/mx}*(100% - 44px))"><span>${esc(fmt(target))}/día</span></div>`:'');
- $('dLeg').textContent=target>0?`Línea: meta diaria${sd?' sin domingos':''}. Naranja: días en que te pasaste.`:'Cuando registres la plata del mes verás aquí la meta diaria.';
+ $('dLeg').textContent=target>0?`Línea: meta diaria${sd?' sin domingos':''}${fxTot?', ya sin los fijos':''}. Naranja: días en que te pasaste. Los gastos fijos no salen aquí.`:'Cuando registres la plata del mes verás aquí la meta diaria.';
+
+ /* fijos */
+ $('fxh').innerHTML=FX.length?`<span>Total <b>${esc(fmt(fxTot))}</b></span><span>${past?'Mes cerrado':fxPend?`Por pagar <b>${esc(fmt(fxPend))}</b>`:'<b style="color:var(--green)">Todo pagado ✓</b>'}</span>`:'<span>Arriendo, servicios, planes… Se repiten cada mes y la app los aparta de tu presupuesto diario.</span>';
+ $('fxList').innerHTML=FX.map(f=>{const pd=paidBy[f.id],k=CAT[f.c]||CAT.otros;
+  return `<div class="fxr${pd?' ok':''}">${icon(f.c)}<button class="t" data-fe="${esc(f.id)}"><b>${esc(f.n)}</b><small>${pd?'Pagado el '+(+pd.f.slice(8)):'Día '+f.dia} · ${esc(k[1])}</small></button><span class="amt">${esc(fmt(f.m))}</span><button class="pay${pd?' done':''}" data-fp="${esc(f.id)}" aria-label="${pd?'Desmarcar '+esc(f.n):'Marcar '+esc(f.n)+' como pagado'}">${pd?'✓ Pagado':'Pagar'}</button></div>`}).join('');
 
  /* categorías */
  const byC={};items.forEach(x=>{if(x.t==='g')byC[x.c]=(byC[x.c]||0)+x.m});
@@ -461,7 +505,7 @@ function render(){
  const dayName=f=>{if(f===tdy)return'Hoy';if(f===yest)return'Ayer';const[a,b,c]=f.split('-').map(Number);const s=new Date(a,b-1,c).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'});return s[0].toUpperCase()+s.slice(1)};
  $('list').innerHTML=groups.length?groups.map(g=>{const tg=g.l.filter(x=>x.t==='g').reduce((a,x)=>a+x.m,0);
   return `<div class="dh"><span>${esc(dayName(g.f))}</span><span>${tg?'−'+esc(fmt(tg)):''}</span></div><div class="grp">`+g.l.map(x=>{const k=CAT[x.c]||CAT.otros;
-   return `<button class="mv" data-id="${esc(x.id)}">${icon(x.c)}<span class="t"><b>${esc(k[1])}</b>${x.n?`<small>${esc(x.n)}</small>`:''}</span><span class="amt${x.t==='i'?' in':''}">${x.t==='i'?'+':'−'}${esc(fmt(x.m))}</span></button>`}).join('')+'</div>'}).join('')
+   return `<button class="mv" data-id="${esc(x.id)}">${icon(x.c)}<span class="t"><b>${esc(k[1])}${x.fx?'<span class="tagfx">fijo</span>':''}</b>${x.n?`<small>${esc(x.n)}</small>`:''}</span><span class="amt${x.t==='i'?' in':''}">${x.t==='i'?'+':'−'}${esc(fmt(x.m))}</span></button>`}).join('')+'</div>'}).join('')
   :`<div class="card"><p class="empty">${ql?'Nada coincide con la búsqueda.':'Sin movimientos este mes. Toca “+ Gasto” para anotar el primero.'}</p></div>`;
 }
 
@@ -486,7 +530,7 @@ liveFmt($('fM'));liveFmt($('sP'));liveFmt($('sIn'));
 $('frm').addEventListener('submit',e=>{e.preventDefault();
  const m=parse($('fM').value);if(!(m>0)){$('fErr').textContent='Escribe un monto mayor que cero.';$('fM').focus();return}
  const f=$('fF').value||today();
- const o={id:edit?.id||('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),t:tipo,m,c:document.querySelector('[name=cat]:checked')?.value||'otros',n:$('fN').value.trim(),f,ts:edit?.ts||Date.now()};
+ const o={id:edit?.id||('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),t:tipo,m,c:document.querySelector('[name=cat]:checked')?.value||'otros',n:$('fN').value.trim(),f,ts:edit?.ts||Date.now(),...(edit?.fx?{fx:edit.fx}:{})};
  const wasEdit=!!edit;$('dlg').close();saveMov(o);
  if(ymOf(f)!==view){view=ymOf(f);render()}
  toast(wasEdit?'Cambios guardados':(tipo==='g'?'Gasto anotado':'Ingreso anotado'))});
@@ -518,6 +562,37 @@ $('sCsv').onclick=async()=>{const rows=[['fecha','tipo','categoria','nota','mont
 $('sBk').onclick=async()=>{const t=JSON.stringify({v:1,cfg,movs:Object.fromEntries(movs)});try{await navigator.clipboard.writeText(t);toast('Respaldo copiado. Guárdalo en Notas.')}catch(e){$('sTxt').value=t;$('sTxt').hidden=false;$('sTxt').select()}};
 $('sRs').onclick=()=>{$('rsBox').hidden=!$('rsBox').hidden};
 $('rsOk').onclick=()=>{try{const o=JSON.parse($('rsTxt').value);if(!o.movs||!o.cfg)throw 0;movs=new Map(Object.entries(o.movs));cfg={...cfg,...o.cfg};lsSave();$('set').close();render();toast('Respaldo restaurado')}catch(e){toast('Ese texto no es un respaldo válido')}};
+/* ---------- gastos fijos ---------- */
+let fxEdit=null;
+function openFx(f){fxEdit=f||null;$('fxT').textContent=f?'Editar gasto fijo':'Nuevo gasto fijo';
+ $('fxN').value=f?.n||'';$('fxM').value=f?(DEC0.has(cfg.cur)?f.m.toLocaleString(LOC[cfg.cur]):String(f.m)):'';$('fxDia').value=f?.dia||'';
+ const cur=f?.c||'casa';$('fxC').innerHTML=GASTO.map(c=>`<label><input type="radio" name="fxcat" value="${c[0]}"${c[0]===cur?' checked':''}><span class="c">${icon(c[0])}${c[1]}</span></label>`).join('');
+ $('fxErr').textContent='';$('fxDel').hidden=!f;$('fxD').showModal()}
+liveFmt($('fxM'));
+$('fxAdd').onclick=()=>openFx();
+$('fxX').onclick=()=>$('fxD').close();
+$('fxF').addEventListener('submit',e=>{e.preventDefault();
+ const n=$('fxN').value.trim(),m=parse($('fxM').value),dia=Math.round(+$('fxDia').value);
+ if(!n){$('fxErr').textContent='Ponle un nombre.';return}
+ if(!(m>0)){$('fxErr').textContent='Escribe un monto mayor que cero.';return}
+ if(!(dia>=1&&dia<=31)){$('fxErr').textContent='El día de pago va de 1 a 31.';return}
+ const c=document.querySelector('[name=fxcat]:checked')?.value||'otros';
+ const list=(cfg.fijos||[]).slice();
+ if(fxEdit){const i=list.findIndex(x=>x.id===fxEdit.id);list[i]={...fxEdit,n,m,dia,c}}
+ else list.push({id:'f'+Date.now().toString(36),n,m,dia,c,desde:view});
+ cfg.fijos=list;$('fxD').close();saveCfg();toast(fxEdit?'Gasto fijo actualizado':'Gasto fijo agregado')});
+$('fxDel').onclick=()=>{const f=fxEdit,old=(cfg.fijos||[]).slice();cfg.fijos=old.filter(x=>x.id!==f.id);$('fxD').close();saveCfg();toast('Gasto fijo eliminado',()=>{cfg.fijos=old;saveCfg()})};
+$('fxList').addEventListener('click',e=>{
+ const ed=e.target.closest('[data-fe]');if(ed){const f=(cfg.fijos||[]).find(x=>x.id===ed.dataset.fe);if(f)openFx(f);return}
+ const pb=e.target.closest('[data-fp]');if(!pb)return;
+ const f=(cfg.fijos||[]).find(x=>x.id===pb.dataset.fp);if(!f)return;
+ const pd=[...movs.values()].find(x=>x.fx===f.id&&x.f.startsWith(view));
+ if(pd){delMov(pd.id);toast(`${f.n}: desmarcado`,()=>saveMov(pd));return}
+ const[y,m]=view.split('-').map(Number),nd=new Date(y,m,0).getDate(),tdy=today();
+ let d=view+'-'+pad(Math.min(f.dia,nd));if(view===ymOf(tdy))d=tdy;
+ const o={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:'g',m:f.m,c:f.c,n:f.n,f:d,ts:Date.now(),fx:f.id};
+ saveMov(o);toast(`${f.n} pagado`,()=>delMov(o.id))});
+
 /* ---------- navegación y avisos ---------- */
 $('prev').onclick=()=>{view=shiftYm(view,-1);render()};
 $('next').onclick=()=>{view=shiftYm(view,1);render()};
