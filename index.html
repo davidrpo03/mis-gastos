@@ -340,6 +340,50 @@ dialog h2{font-size:20px!important;font-weight:600!important;color:var(--ink)!im
 .prc .meter span{background:var(--green)!important}.prc.out .meter span{background:var(--orange)!important}
 .saldados{margin:4px 0 10px;color:var(--mute);font-size:14px}.saldados summary{cursor:pointer;padding:8px 2px;min-height:44px;display:flex;align-items:center}
 .saldados .ahc{opacity:.6}
+
+/* ===== previsualización: Impeccable + Emil Kowalski ===== */
+:root{--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text",Geist,system-ui,sans-serif;--disp:Geist,-apple-system,system-ui,sans-serif;
+--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--tint:#0a84ff;--ground:#050b16}
+body{font-family:var(--sf)}
+.big,.num,.amt,.v,.pr .p,.fig b,#fM,.cdh .num,.donut .c b,.dh span:last-child,.ptot b{font-family:var(--disp)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em!important}
+.big{font-weight:650!important;letter-spacing:-.035em!important;line-height:1}
+.pr .p{font-weight:600!important}
+/* tono de base: encabezado con tinte azul noche, no gris plano */
+.band{background:linear-gradient(180deg,#0a1a33 0%,var(--ground) 70%,#000 100%)!important;padding-bottom:26px}
+.brand span{font-family:var(--disp)}
+/* movimiento firma: cinta de los días del mes */
+.ribbon{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:18px}
+.ribbon i{flex:1;height:var(--h);border-radius:2px;background:#1d2a3d;transition:height .5s var(--ease-out)}
+.ribbon i.u{background:#3291ff}.ribbon i.o{background:var(--orange)}.ribbon i.z{background:#22324a}.ribbon i.f{background:#111a27}
+.ribbon i.t{outline:1.5px solid #fff;outline-offset:1.5px}
+/* avisos sin barra lateral: borde completo con tinte y ícono */
+.alert{border-left:1px solid var(--sep)!important;border:1px solid rgb(245 166 35/.35)!important;background:rgb(245 166 35/.06)!important}
+.alert.ok{border-color:rgb(62 207 142/.35)!important;background:rgb(62 207 142/.06)!important}
+/* sin fundidos repetidos al cambiar de pestaña o abrir: se ven decenas de veces al día */
+main section,.sum{animation:none!important}main.tabin{animation:none!important}
+/* barra de pestañas: solo secciones, material translúcido y borde que se desvanece */
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;background:rgb(8 10 14/.72)!important;backdrop-filter:blur(24px) saturate(180%)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;border-top:0!important;box-shadow:0 -1px 0 rgb(255 255 255/.06)}
+.tabs button{min-height:52px;font-size:11px}
+.tabs button[aria-current=page]{color:#fff!important}
+.tabs button[aria-current=page] svg{color:var(--tint)}
+/* acción principal flotante, fuera de la barra */
+.fab2{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:8px;height:52px;padding:0 20px 0 16px;border:0;border-radius:999px;background:#0a84ff;color:#fff;font:600 16px var(--sf);box-shadow:0 10px 28px rgb(10 132 255/.35),0 2px 6px rgb(0 0 0/.4);transition:transform 160ms var(--ease-out)}
+.fab2 svg{width:22px;height:22px}.fab2:active{transform:scale(.97)}
+body:not([data-tab=inicio]):not([data-tab=movs]) .fab2{transform:translateY(140%);opacity:0;pointer-events:none}
+.fab2{transition:transform 300ms var(--ease-out),opacity 200ms var(--ease-out)}
+/* encabezado compacto al bajar (título grande que se encoge) */
+.mini{position:fixed;left:0;right:0;top:0;z-index:7;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;background:rgb(5 11 22/.92);box-shadow:0 1px 0 rgb(255 255 255/.06);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);transform:translateY(-100%);transition:transform 260ms var(--ease-out);font-size:15px;color:var(--mute)}
+.mini b{color:#fff;font:650 17px var(--disp);font-variant-numeric:tabular-nums}
+.mini.on{transform:none}
+/* hojas: curva de cajón de iOS, sin escala desde cero */
+dialog[open]{animation:shUp2 .42s var(--ease-drawer)!important}
+dialog.closing{animation:shDown2 .26s var(--ease-drawer) forwards!important}
+@keyframes shUp2{from{transform:translateY(100%)}}@keyframes shDown2{to{transform:translateY(100%)}}
+.btn:active,.cat:active,.ahc:active,.mv:active{transform:scale(.97)!important;opacity:1!important;transition:transform 160ms var(--ease-out)!important}
+/* tipografía: seguimiento según tamaño */
+.pt{letter-spacing:-.03em!important;font-family:var(--disp)}
+h2{color:#c9ced6!important;font-weight:600!important;font-size:15px!important}
+@media(prefers-reduced-motion:reduce){.fab2,.mini,.ribbon i{transition:none!important}dialog[open],dialog.closing{animation-duration:.01s!important}}
 </style>
 </head>
 <body>
@@ -357,6 +401,7 @@ dialog h2{font-size:20px!important;font-weight:600!important;color:var(--ink)!im
    <p class="lbl">Plata disponible</p>
    <p class="big" id="disp">—</p>
    <p id="msg">Cargando tus datos…</p>
+   <div class="ribbon" id="ribbon" aria-label="Gasto de cada día del mes"></div>
   </div>
   <h1 class="pt" data-tab="movs">Movimientos</h1>
   <h1 class="pt" data-tab="ahorros">Ahorros y préstamos</h1>
@@ -460,10 +505,11 @@ dialog h2{font-size:20px!important;font-weight:600!important;color:var(--ink)!im
 <nav class="tabs" id="tabs" aria-label="Secciones">
  <button data-t="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
  <button data-t="movs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Movimientos</span></button>
- <button class="fab" id="addG" disabled aria-label="Anotar gasto o ingreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
  <button data-t="ahorros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a7 6 0 0 1 13-2h2v4l-2 1v3h-3v-2H9v2H6v-3a6 6 0 0 1-1-3zM15 10h.01M10 6.5a3 3 0 0 1 4 0"/></svg><span>Ahorros</span></button>
  <button data-t="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Resumen</span></button>
 </nav>
+<button class="fab2" id="addG" disabled aria-label="Anotar gasto o ingreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Anotar</span></button>
+<div class="mini" id="mini" aria-hidden="true"><span id="miniM"></span><b id="miniV"></b></div>
 
 <dialog id="dlg" aria-labelledby="dT">
  <form id="frm" novalidate>
@@ -750,6 +796,8 @@ function render(){
 
  /* gráfica */
  const per=Array(nd).fill(0);gasDia.forEach(x=>{per[+x.f.slice(8)-1]+=x.m});
+ {const tg=Math.max(0,total-fxTot-ahoTot)/(cfg.sd?monNS:nd);$('ribbon').innerHTML=per.map((v,i)=>{const d=i+1,fut=isCur?d>dNow:!past,cls=fut?'f':v===0?'z':v>tg&&tg>0?'o':'u';return `<i class="${cls}${isCur&&d===dNow?' t':''}" style="--h:${fut?20:Math.max(22,Math.min(100,tg?v/tg*60:30))}%"></i>`}).join('')}
+ $('miniM').textContent=monthLabel(view);$('miniV').textContent=fmt(disp);
  const target=Math.max(0,total-fxTot-ahoTot)/(sd?monNS:nd),mx=Math.max(...per,target*1.25,1);
  $('days').innerHTML=per.map((v,i)=>{const d=i+1,fut=isCur?d>dNow:!past,sun=isSun(y,m,d),lt=sd&&sun?0:target;
   const lab=(d===1||d%5===0)&&d<nd-1||d===nd?`<em>${d}</em>`:'';
@@ -1003,11 +1051,14 @@ document.querySelectorAll('dialog').forEach(d=>{
  d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)closeSheet(d)});
  let y0=null,t0=0,dy=0,pid=null;
  d.addEventListener('pointerdown',e=>{if(!e.target.closest('.grab,h2'))return;y0=e.clientY;t0=performance.now();dy=0;pid=e.pointerId;try{d.setPointerCapture(pid)}catch(_){}d.style.transition='none'});
- d.addEventListener('pointermove',e=>{if(y0===null||e.pointerId!==pid)return;dy=Math.max(0,e.clientY-y0);d.style.transform=`translateY(${dy<0?0:dy}px)`});
+ d.addEventListener('pointermove',e=>{if(y0===null||e.pointerId!==pid)return;const raw=e.clientY-y0;dy=Math.max(0,raw);const up=raw<0?-(Math.abs(raw)*120*.55)/(120+.55*Math.abs(raw)):0;d.style.transform=`translateY(${raw<0?up:dy}px)`});
  const end=e=>{if(y0===null)return;const v=dy/Math.max(1,performance.now()-t0);y0=null;
   if(dy>110||(v>.6&&dy>50)){d.style.transition='transform .22s cubic-bezier(.4,0,1,1)';d.style.transform='translateY(110%)';setTimeout(()=>{d.close();d.style.transform='';d.style.transition=''},220)}
   else{d.style.transition='transform .25s cubic-bezier(.2,.9,.25,1)';d.style.transform='';setTimeout(()=>d.style.transition='',260)}};
  d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)});
+
+/* ---------- encabezado compacto ---------- */
+addEventListener('scroll',()=>{const on=document.body.dataset.tab==='inicio'&&scrollY>150;$('mini').classList.toggle('on',on)},{passive:true});
 
 /* ---------- pestañas ---------- */
 let tab='inicio';try{tab=localStorage.getItem('misgastos.tab')||'inicio'}catch(e){}
