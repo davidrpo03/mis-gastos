@@ -517,7 +517,7 @@ const daysTo=d=>{const[a,b,c]=d.split('-').map(Number);const t=new Date();t.setH
 const BK='misgastos.bk';const bkGet=()=>{try{return JSON.parse(localStorage.getItem(BK)||'{}')}catch(e){return{}}};const bkSet=o=>{try{localStorage.setItem(BK,JSON.stringify({...bkGet(),...o}))}catch(e){}};
 async function saveBackup(){const t=JSON.stringify({v:1,cfg,movs:Object.fromEntries(movs)});const name='mis-gastos-respaldo-'+today()+'.json';
  const f=new File([t],name,{type:'application/json'});
- try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});bkSet({last:Date.now(),snooze:0});toast('Respaldo guardado');render();return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});bkSet({last:Date.now(),snooze:0});toast('Respaldo guardado');render();return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);bkSet({last:Date.now(),snooze:0});toast('Respaldo descargado');render()}
 function drawAlerts(){const out=[];const tdy=today();
  for(const a of (cfg.metas||[])){if(!a.vence)continue;const d=daysTo(a.vence);if(d<0||d>30)continue;
