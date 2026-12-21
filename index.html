@@ -495,6 +495,9 @@ body{padding-bottom:120px!important}
 #saveErr span{color:#f3c9cc}#saveErr div{display:flex;gap:8px;margin-top:8px}
 #saveErr button{border:0;border-radius:999px;min-height:44px;padding:0 16px;font-size:15px;font-weight:600;background:#fff;color:#2a0f12}
 #saveErr #seRe{background:rgb(255 255 255/.14);color:#fff}
+.proy>span{display:block;color:var(--mute);font-size:15px}
+.proy .num{display:block;font-size:32px;font-weight:700;line-height:1.15;color:var(--green);margin-top:2px}.proy .num.neg{color:var(--red)}
+.proy p{margin:8px 0 0;font-size:15px}.proy p.legend{font-size:13px}
 </style>
 </head>
 <body>
@@ -583,6 +586,11 @@ body{padding-bottom:120px!important}
    <span class="r" id="hoyN"></span>
    <div class="tbar"><span id="hoyBar" style="width:0"></span></div>
   </div>
+ </section>
+
+ <section id="proyS" data-tab="inicio" hidden>
+  <h2>Proyección de fin de mes</h2>
+  <div class="card proy"><span id="pyL"></span><b class="num" id="pyV"></b><p id="pyT"></p><p class="legend" id="pyN"></p></div>
  </section>
 
  <section data-tab="inicio">
@@ -941,6 +949,13 @@ const prPaid=x=>(x.abonos||[]).reduce((a,b)=>a+b.m,0);
 const prPend=x=>Math.max(0,x.m-prPaid(x));
 function loanNet(ym){let n=0;for(const x of (cfg.prestamos||[])){const sg=x.tipo==='dado'?-1:1;if(x.f.startsWith(ym))n+=sg*x.m;for(const a of (x.abonos||[]))if(a.f.startsWith(ym))n-=sg*a.m}return n}
 
+/* ---------- proyección ---------- */
+// Un gasto de más de 3 metas diarias se cuenta pero no se repite. En el primer mes de uso, los días corren desde el primer gasto.
+function proyectar({movs,gastos,ym,hoy,dias,disp,meta}){const dia=x=>+x.f.slice(8),h=gastos.filter(x=>dia(x)<=hoy);
+ const antes=movs.some(x=>x.f&&x.f<ym+'-01'),ini=antes||!h.length?1:Math.min(...h.map(dia)),n=hoy-ini+1,faltan=dias-hoy;
+ const grandes=meta>0?h.filter(x=>x.m>3*meta):[],ritmo=Math.round((h.reduce((a,x)=>a+x.m,0)-grandes.reduce((a,x)=>a+x.m,0))/n);
+ return{ok:n>=5&&h.length>=3,ritmo,faltan,grandes,fin:disp-ritmo*faltan}}
+
 /* ---------- pantalla ---------- */
 function render(){
  const tdy=today(),curYm=ymOf(tdy);
@@ -1113,6 +1128,16 @@ function render(){
   dn=`<div class="donut"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--card2)" stroke-width="14"/>`+cs.map(([c,v])=>{const L=v/gas*C,seg=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${col(c)}" stroke-width="14" stroke-dasharray="${Math.max(0,L-g).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"/>`;off+=L;return seg}).join('')+`</svg><div class="c"><b>${esc(fmt(gas))}</b><small>gastado en ${esc(MES[+view.slice(5)-1].toLowerCase())}</small></div></div>`}
  $('cats').innerHTML=cs.length?dn+cs.map(([c,v])=>{const k=CAT[c]||CAT.otros;const pc=v/gas*100;return `<button class="cat" data-cat="${esc(c)}">${icon(c).replace('class="ic"','class="ic" style="--cc:'+col(c)+'"')}<span class="n">${esc(k[1])}</span><span class="v">${esc(fmt(v))}<small>${pc>0&&pc<1?'menos de 1':Math.round(pc)}% del gasto</small></span><div class="b"><i style="width:${v/cm*100}%;background:${col(c)}"></i></div></button>`}).join('')
   :'<p class="empty">Aún no hay gastos este mes.</p>';
+
+ /* proyección: ritmo diario hasta hoy, extendido a los días que faltan */
+ {const P=proyectar({movs:[...movs.values()],gastos:gasDia,ym:view,hoy:dNow,dias:nd,disp,meta:Math.max(0,total-fxTot-ahoTot)/nd});
+  $('proyS').hidden=!(isCur&&total);
+  if(isCur&&total){const neg=P.fin<0,m=mesN(view);$('pyV').hidden=$('pyN').hidden=!P.ok;$('pyV').classList.toggle('neg',neg);
+   $('pyL').textContent=!P.ok?'Aún no hay suficientes datos':neg?`A este ritmo, al cerrar ${m} te faltarían`:`A este ritmo cerrarías ${m} con`;
+   $('pyV').textContent=fmt(Math.abs(P.fin));
+   $('pyT').textContent=!P.ok?'Cuando lleves al menos 5 días y 3 gastos anotados, aquí verás con cuánto terminarías el mes.'
+    :P.faltan===0?'Hoy es el último día del mes.':`Gastas en promedio ${fmt(P.ritmo)} al día y ${P.faltan===1?'queda 1 día':`quedan ${P.faltan} días`} después de hoy.`+(neg&&disp>0?` Para no pasarte, baja a ${fmt(Math.floor(disp/P.faltan))} al día.`:'');
+   $('pyN').textContent='Ya descuenta tus fijos y ahorros.'+(P.grandes.length?` ${P.grandes.length===1?'Un gasto grande cuenta':P.grandes.length+' gastos grandes cuentan'} una sola vez: ${P.grandes.map(x=>x.n||(CAT[x.c]||CAT.otros)[1]).join(', ')}.`:'')}}
 
  /* calendario */
  {const tg=Math.max(0,total-fxTot-ahoTot)/(sd?monNS:nd),off=(new Date(y,m-1,1).getDay()+6)%7;
