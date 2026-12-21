@@ -478,12 +478,12 @@ h2{color:#c9ced6!important;font-weight:600!important;font-size:15px!important}
 
 /* ===== barra de pestañas Liquid Glass (flotante) ===== */
 .tabs{left:12px!important;right:12px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;padding:6px!important;border-radius:32px!important;
- background:linear-gradient(180deg,rgb(255 255 255/.14),rgb(255 255 255/.05))!important;
+ background:linear-gradient(180deg,rgb(52 58 72/.94),rgb(24 28 38/.94))!important;
  -webkit-backdrop-filter:blur(26px) saturate(190%)!important;backdrop-filter:blur(26px) saturate(190%)!important;
  box-shadow:inset 0 1px 0 rgb(255 255 255/.35),inset 0 -1px 0 rgb(255 255 255/.06),inset 0 0 0 1px rgb(255 255 255/.12),0 12px 34px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4)!important;
  max-width:520px;margin:0 auto;gap:2px}
 .tabs::before{content:"";position:absolute;inset:1px 1px 55% 1px;border-radius:31px 31px 40% 40%/31px 31px 20px 20px;background:linear-gradient(180deg,rgb(255 255 255/.16),rgb(255 255 255/0));pointer-events:none}
-.tabs button{position:relative;border-radius:26px!important;min-height:54px!important;padding:6px 0 4px!important;color:rgb(235 240 255/.72)!important;transition:background .25s var(--ease-out),color .2s,box-shadow .25s!important}
+.tabs button{position:relative;border-radius:26px!important;min-height:54px!important;padding:6px 0 4px!important;color:rgb(235 240 255/.82)!important;transition:background .25s var(--ease-out),color .2s,box-shadow .25s!important}
 .tabs button[aria-current=page]{color:#fff!important;
  background:linear-gradient(180deg,rgb(80 160 255/.55),rgb(0 112 243/.38))!important;
  box-shadow:inset 0 1px 0 rgb(255 255 255/.5),inset 0 0 0 1px rgb(255 255 255/.14),0 6px 16px rgb(0 112 243/.35)!important}
@@ -491,6 +491,10 @@ h2{color:#c9ced6!important;font-weight:600!important;font-size:15px!important}
 .tabs button:active{transform:scale(.95)}
 body{padding-bottom:120px!important}
 .fab2{bottom:calc(88px + env(safe-area-inset-bottom))!important}
+#saveErr{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:20;max-width:520px;margin:0 auto;background:#2a0f12;border:1px solid var(--red);border-radius:16px;padding:14px;display:grid;gap:4px;font-size:15px}
+#saveErr span{color:#f3c9cc}#saveErr div{display:flex;gap:8px;margin-top:8px}
+#saveErr button{border:0;border-radius:999px;min-height:44px;padding:0 16px;font-size:15px;font-weight:600;background:#fff;color:#2a0f12}
+#saveErr #seRe{background:rgb(255 255 255/.14);color:#fff}
 </style>
 </head>
 <body>
@@ -780,6 +784,7 @@ body{padding-bottom:120px!important}
  </form>
 </dialog>
 
+<div id="saveErr" hidden role="alert"><b>No se pudo guardar en el celular</b><span>Lo último que anotaste se perderá si cierras la app. Guarda un respaldo ahora y libera espacio.</span><div><button type="button" id="seBk">Guardar respaldo</button><button type="button" id="seRe">Reintentar</button></div></div>
 <div id="toast" hidden role="status"><span id="tMsg"></span><button id="tUndo" hidden>Deshacer</button></div>
 
 <script>
@@ -849,8 +854,21 @@ const plural=(n,a,b)=>n+' '+(n===1?a:b);
 /* ---------- guardado ---------- */
 const LS='misgastos.v1';
 const S={mode:null,db:null,base:null};
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({movs:Object.fromEntries(movs),cfg}))}catch(e){}}
-function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){movs=new Map(Object.entries(o.movs||{}));cfg={...cfg,...o.cfg}}}catch(e){}
+// Guarda y comprueba. LSC es una copia de emergencia: se escribe solo cuando la principal quedó bien.
+const LSC='misgastos.copia',LSD='misgastos.danado';let saveFail=false,loadNote='';
+function lsSave(){const t=JSON.stringify({movs:Object.fromEntries(movs),cfg});let ok=false;
+ try{localStorage.setItem(LS,t);ok=localStorage.getItem(LS)===t}catch(e){}
+ if(ok)try{localStorage.setItem(LSC,t)}catch(e){}
+ saveFail=!ok;$('saveErr').hidden=ok;return ok}
+function lsParse(k){let raw=null;try{raw=localStorage.getItem(k)}catch(e){}
+ if(!raw)return{raw:null,o:null};
+ try{const o=JSON.parse(raw);if(o&&typeof o.movs==='object'&&o.movs&&!Array.isArray(o.movs)&&typeof o.cfg==='object'&&o.cfg)return{raw,o}}catch(e){}
+ return{raw,o:null}}
+function lsLoad(){const a=lsParse(LS),b=a.o?null:lsParse(LSC),o=a.o||b.o;
+ if(a.raw&&!a.o)try{localStorage.setItem(LSD,a.raw)}catch(e){}
+ if(o){movs=new Map(Object.entries(o.movs));cfg={...cfg,...o.cfg}}
+ if(b&&b.o){loadNote='copia';lsSave()}else if(a.raw&&!a.o)loadNote='perdido';
+ else if(a.o){let c=null;try{c=localStorage.getItem(LSC)}catch(e){}if(c!==a.raw)try{localStorage.setItem(LSC,a.raw)}catch(e){}}
  let ch=false;for(const[k,x]of movs){if(x.c!=='transporte')continue;const n=(x.n||'').toLowerCase();const c=/gasolina|tanque/.test(n)?'gasolina':/bus|metro|transmilenio|mio|sitp|tranv/.test(n)?'bus':/didi|uber|taxi|cabify|indrive/.test(n)?'didi':null;if(c){movs.set(k,{...x,c});ch=true}}
  if(ch)lsSave()}
 async function saveMov(o){movs.set(o.id,o);render();
@@ -863,7 +881,9 @@ async function saveCfg(){fmtC={};render();
 async function init(){
  S.mode='local';lsLoad();ready=true;enable();render();setTimeout(maybeOnb,500);
  $('store').textContent='Tus datos se guardan en este celular. Haz un respaldo de vez en cuando desde Ajustes.';
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+ if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)toast('Hay una versión nueva',()=>location.reload(),'Actualizar')});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
 }
 function enable(){$('addG').disabled=false}
 
@@ -882,6 +902,7 @@ async function saveBackup(){const t=JSON.stringify({v:1,cfg,movs:Object.fromEntr
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});bkSet({last:Date.now(),snooze:0});toast('Respaldo guardado');render();return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);bkSet({last:Date.now(),snooze:0});toast('Respaldo descargado');render()}
 function drawAlerts(){const out=[];const tdy=today();
+ if(loadNote)out.push(`<div class="alert"><span class="ic">${svgOf('M12 8v5M12 17h.01M12 3l10 18H2z')}</span><div class="t"><b>${loadNote==='copia'?'Recuperamos tus datos':'No pudimos leer tus datos'}</b><small>${loadNote==='copia'?'El archivo principal estaba dañado y usamos la copia de emergencia. Revisa que tu último gasto esté.':'Carga tu último respaldo en Ajustes, con “Cargar respaldo desde archivo”.'}</small></div></div>`);
  for(const a of (cfg.metas||[])){if(!a.vence)continue;const d=daysTo(a.vence);if(d<0||d>30)continue;
   const ac=Math.max(0,acum(a)),need=a.meta||0,okp=need?ac>=need:true;
   out.push(`<div class="alert${okp?' ok':''}">${icon('ahorro')}<div class="t"><b>${esc(a.n)} ${d===0?'vence hoy':d===1?'vence mañana':'vence en '+d+' días'} (${esc(fdate(a.vence))})</b><small>${need?(okp?`Ya tienes la plata completa: ${esc(fmt(ac))} de ${esc(fmt(need))} ✓`:`Llevas ${esc(fmt(ac))} de ${esc(fmt(need))}. Te faltan ${esc(fmt(need-ac))}.`):`Llevas ${esc(fmt(ac))} ahorrado para esto.`}</small></div></div>`)}
@@ -1325,7 +1346,7 @@ $('tend').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(
 let obStep=1;
 function obShow(n){obStep=n;document.querySelectorAll('#onb .obs').forEach(x=>x.hidden=+x.dataset.s!==n);document.querySelectorAll('#obDots i').forEach((x,i)=>x.classList.toggle('on',i===n-1));
  $('obNext').textContent=n===3?'Empezar':'Siguiente';$('obSkip').textContent=n===3?'Ahora no':'Saltar';$('obErr').textContent=''}
-function maybeOnb(){let done=false;try{done=!!localStorage.getItem('misgastos.onb')}catch(e){}
+function maybeOnb(){if(loadNote)return;let done=false;try{done=!!localStorage.getItem('misgastos.onb')}catch(e){}
  const empty=!movs.size&&!Object.keys(cfg.pres||{}).length&&!(cfg.fijos||[]).length&&!(cfg.metas||[]).length&&!(cfg.prestamos||[]).length;
  if(done||!empty)return;$('obC').innerHTML=GASTO.map(c=>`<label><input type="checkbox" value="${c[0]}" checked><span class="c">${icon(c[0])}${c[1]}</span></label>`).join('');obShow(1);openSheet($('onb'))}
 function obFinish(){try{localStorage.setItem('misgastos.onb','1')}catch(e){}closeSheet($('onb'))}
@@ -1363,7 +1384,9 @@ const swap=k=>{const m=document.querySelector('main');if(RM)return;m.style.setPr
 $('prev').onclick=()=>{view=shiftYm(view,-1);render();swap(-1)};
 $('next').onclick=()=>{view=shiftYm(view,1);render();swap(1)};
 let tT,undoFn;
-function toast(t,undo){$('tMsg').textContent=t;undoFn=undo;$('tUndo').hidden=!undo;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,undo?6000:2500)}
+function toast(t,undo,label){if(saveFail){$('toast').hidden=true;return}
+ $('tMsg').textContent=t;undoFn=undo;$('tUndo').textContent=label||'Deshacer';$('tUndo').hidden=!undo;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,undo?6000:2500)}
+$('seBk').onclick=()=>saveBackup();$('seRe').onclick=()=>{if(lsSave())toast('Ya quedó guardado')};
 $('tUndo').onclick=()=>{$('toast').hidden=true;undoFn&&undoFn()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 
