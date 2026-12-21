@@ -498,6 +498,51 @@ body{padding-bottom:120px!important}
 .proy>span{display:block;color:var(--mute);font-size:15px}
 .proy .num{display:block;font-size:32px;font-weight:700;line-height:1.15;color:var(--green);margin-top:2px}.proy .num.neg{color:var(--red)}
 .proy p{margin:8px 0 0;font-size:15px}.proy p.legend{font-size:13px}
+
+/* ===== diseño sobrio: menos repetición, un color por categoría ===== */
+:root{--card:#0d0f13;--sep:#1d2027;--mute:#9aa1ad;--green:#3ecf8e}
+body{background:#000}
+h2{font-size:19px!important;font-weight:600!important;color:var(--ink)!important;letter-spacing:-.02em!important;margin-bottom:12px!important}
+section{margin-top:34px!important}
+.sum,.card,.dc,.grp,.ahc,.ptot div{border-radius:20px!important;background:var(--card)!important;border-color:var(--sep)!important}
+.big{letter-spacing:-.045em!important;font-weight:600!important;font-size:clamp(46px,14vw,60px)!important}.big i{font-style:normal;font-weight:500;color:var(--mute);font-size:.58em;vertical-align:.34em;margin-right:-.12em}
+.num,.v,.amt,.fig b{letter-spacing:-.025em!important}
+.brand{padding-top:2px}.brand img{width:34px!important;height:34px!important}.brand span{font-size:18px!important}
+.top{margin-top:-2px}.lbl{margin-top:14px!important}
+#msg{font-size:15px;margin-top:8px}
+.band{padding-bottom:18px!important;background:linear-gradient(180deg,#0a1a33 0%,#050b16 62%,#000 100%)!important}
+.ribbon{height:54px!important;gap:4px!important;margin-top:20px!important}.ribbon i{border-radius:3px!important}
+.ribbon i.t{outline:0!important;box-shadow:0 0 0 1.5px #000,0 0 0 3px #fff}
+.rax{position:relative;height:16px;font-size:12px;color:var(--mute);margin-top:8px;font-variant-numeric:tabular-nums}.rax span{position:absolute;transform:translateX(-50%)}
+.sum{padding:18px!important}
+.rt{display:flex;justify-content:space-between;gap:12px}.rt div:last-child{text-align:right}
+.rt b{display:block;font:600 24px/1.1 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.rt b small{font-size:.62em;color:var(--mute);margin-left:1px}.rt span{font-size:13px;color:var(--mute)}
+.rbar{position:relative;height:8px;border-radius:4px;background:#1b1e25;margin:14px 0 0}.rbar span{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#0a84ff}.rbar span.hot{background:var(--orange)}
+.rbar i{position:absolute;top:-4px;height:16px;width:2px;border-radius:1px;background:#fff}
+.verd{margin-top:12px!important;font-size:14px!important;color:var(--mute)!important}.verd.hot{color:var(--orange)!important}
+.figs{margin-top:14px!important}
+.hoy2{padding:18px!important}.hoy2 #hoyN{font-size:36px;font-weight:600;line-height:1.1;letter-spacing:-.04em!important}
+.hoy2 .tbar{margin:12px 0 8px;height:8px;border-radius:4px;background:#1b1e25}.hoy2 .tbar span{background:#0a84ff}.hoy2 .tbar span.hot{background:var(--orange)}
+.hoy2 small{color:var(--mute);font-size:14px}
+.hoy2 .daily{margin-top:16px;gap:0;background:#15181e;border-radius:14px;padding:4px}
+.hoy2 .dc{background:transparent!important;border:0!important;border-radius:11px!important;padding:10px 12px!important;gap:1px}
+.hoy2 .dc[aria-pressed=true]{background:#272c36!important;box-shadow:0 1px 3px rgb(0 0 0/.5)!important}
+.hoy2 .dc .k{font-size:12px;font-weight:500}.hoy2 .dc .k svg,.hoy2 .dc .tag,.hoy2 .dc .d{display:none!important}
+.hoy2 .dc .num{font-size:17px!important;margin:0;font-weight:600}.hoy2 .dc .num small{display:inline!important;font-size:12px;margin:0}
+.hoy2 .dc[aria-pressed=false] .num{color:var(--mute)}
+.proy .num{font-size:28px!important;color:var(--ink)!important;font-weight:600!important;letter-spacing:-.035em!important}.proy .num.neg{color:var(--red)!important}.proy p{color:var(--mute);font-size:14px!important}
+.ic,.cat .ic{width:38px;height:38px;border-radius:11px!important;color:var(--cc,#52a9ff)!important;background:color-mix(in srgb,var(--cc,#0a84ff) 15%,transparent)!important}
+.cat .b{height:3px}.cat+.cat::before,.cmpr+.cmpr::before{left:50px!important}
+/* movimientos: una lista continua */
+#list{background:var(--card);border:1px solid var(--sep);border-radius:20px;overflow:hidden;margin-top:12px}
+#list .grp,#list .card{background:transparent!important;border:0!important;border-radius:0!important}
+#list .dh{margin:0!important;padding:16px 16px 4px;font-size:13px;font-weight:500}#list .grp+.dh{border-top:1px solid var(--sep)}
+#list .dh span:last-child{font-variant-numeric:tabular-nums}
+.mv{min-height:58px}.mv .t{padding-block:8px}.mv .t b{font-size:16px;font-weight:500}.mv .t small{font-size:13px}.mv .amt{font-size:16px!important;font-weight:600}
+.mv+.mv::before,.fxr+.fxr::before{left:66px!important}
+.ahc .ac .num{color:var(--ink)!important;font-weight:600!important}.ahc .hd small{font-size:13px}
+.seg3 button{font-size:13px!important}
+.big.neg i{color:inherit}
 </style>
 </head>
 <body>
@@ -515,7 +560,7 @@ body{padding-bottom:120px!important}
    <p class="lbl">Plata disponible</p>
    <p class="big" id="disp">—</p>
    <p id="msg">Cargando tus datos…</p>
-   <div class="ribbon" id="ribbon" aria-label="Gasto de cada día del mes"></div>
+   <div class="ribbon" id="ribbon" aria-label="Gasto de cada día del mes"></div><div class="rax"><span style="left:1.61%">1</span><span style="left:24.19%">8</span><span style="left:46.77%">15</span><span style="left:69.35%">22</span><span style="left:98.39%">31</span></div>
   </div>
   <h1 class="pt" data-tab="movs">Movimientos</h1>
   <h1 class="pt" data-tab="ahorros">Ahorros y préstamos</h1>
@@ -526,10 +571,8 @@ body{padding-bottom:120px!important}
 <main class="wrap">
  <div class="alerts" id="alerts" data-tab="inicio"></div>
  <div class="sum" data-tab="inicio">
-  <div class="pr">
-   <div><span class="k">Has gastado</span><span class="p" id="pG">—</span><div class="meter"><span id="bar" style="width:0"></span></div><span class="s" id="pGs">de tu plata del mes</span></div>
-   <div><span class="k">Ha pasado del mes</span><span class="p" id="pT">—</span><div class="meter time"><span id="tbar" style="width:0"></span></div><span class="s" id="pTs"></span></div>
-  </div>
+  <div class="rt"><div><b id="pG">—</b><span id="pGs">de tu plata gastada</span></div><div><b id="pT">—</b><span id="pTs"></span></div></div>
+  <div class="rbar"><span id="bar"></span><i id="tbar2"></i></div>
   <p class="verd" id="verd" hidden></p>
   <div class="figs">
    <div class="fig"><span>Plata del mes</span><b id="fPres">—</b></div>
@@ -547,8 +590,8 @@ body{padding-bottom:120px!important}
  </section>
 
  <section id="dailyS" data-tab="inicio">
-  <h2>Tu presupuesto diario</h2>
-  <p class="sub" id="dailySub">Lo que puedes gastar cada día con la plata que te queda. Toca una opción para usarla en el resto de la app.</p>
+  <h2 id="hoyH">Hoy puedes gastar</h2>
+  <div class="card hoy2"><div id="hoyS"><div class="num" id="hoyN">—</div><div class="tbar"><span id="hoyBar" style="width:0"></span></div><small id="hoyTxt"></small></div>
   <div class="daily">
    <button class="dc" id="dAll" aria-pressed="true"><span class="tag">En uso</span>
     <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Contando domingos</span>
@@ -556,7 +599,7 @@ body{padding-bottom:120px!important}
    <button class="dc" id="dNoSun" aria-pressed="false"><span class="tag">En uso</span>
     <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 14l6 4M15 14l-6 4"/></svg>Sin contar domingos</span>
     <span class="num" id="dNoSunV">—</span><span class="d" id="dNoSunD"></span></button>
-  </div>
+  </div></div>
  </section>
 
  <section id="fijosS" data-tab="ahorros">
@@ -579,24 +622,11 @@ body{padding-bottom:120px!important}
   <div class="grp"><button class="fxadd" id="prAdd" style="border-top:0">+ Registrar préstamo</button></div>
  </section>
 
- <section id="hoyS" data-tab="inicio">
-  <h2>Hoy</h2>
-  <div class="card today">
-   <div><div class="num" id="hoy">—</div><small id="hoyTxt"></small></div>
-   <span class="r" id="hoyN"></span>
-   <div class="tbar"><span id="hoyBar" style="width:0"></span></div>
-  </div>
- </section>
+
 
  <section id="proyS" data-tab="inicio" hidden>
   <h2>Proyección de fin de mes</h2>
   <div class="card proy"><span id="pyL"></span><b class="num" id="pyV"></b><p id="pyT"></p><p class="legend" id="pyN"></p></div>
- </section>
-
- <section data-tab="inicio">
-  <h2>Gasto por día</h2>
-  <div class="card"><div class="days" id="days"></div>
-  <p class="legend" id="dLeg"></p></div>
  </section>
 
  <section data-tab="inicio">
@@ -838,7 +868,10 @@ const CAT=Object.fromEntries([...GASTO,...INGRESO,...LEGACY,['ahorro','Ahorro','
 Object.assign(IC,ICX);
 function syncCats(){for(const c of (cfg.catCustom||[])){CAT[c.id]=[c.id,c.n,'#9aa1ab'];IC[c.id]=ICX[c.icon]||IC.otros}}
 const gastoCats=()=>{const h=new Set(cfg.catHide||[]);const l=GASTO.filter(c=>!h.has(c[0])).concat((cfg.catCustom||[]).map(c=>[c.id,c.n,'#9aa1ab']));return l.length?l:[CAT.otros]};
-const icon=(c,sz)=>{const k=CAT[c]||CAT.otros;return `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${c==='otros'?3.2:2}" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k[0]]||IC.otros}"/></svg></span>`};
+const CCG={comida:'#f5a524',didi:'#5b9bff',bus:'#22d3ee',gasolina:'#a78bfa',salud:'#f87171',ocio:'#4ade80',compras:'#f472b6',otros:'#94a3b8',transporte:'#22d3ee',casa:'#c084fc',deudas:'#cbd5e1',mercado:'#4ade80',salario:'#3ecf8e',extra:'#3ecf8e',regalo:'#3ecf8e',otro_i:'#3ecf8e',ahorro:'#3ecf8e'};
+const CCX=['#facc15','#fb923c','#2dd4bf','#c084fc','#e879f9','#a3e635'];
+const colorOf=c=>{const i=(cfg.catCustom||[]).findIndex(x=>x.id===c);return i>=0?CCX[i%CCX.length]:CCG[c]||'#94a3b8'};
+const icon=(c,sz)=>{const k=CAT[c]||CAT.otros;return `<span class="ic" style="--cc:${colorOf(c)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${c==='otros'?3.2:2}" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k[0]]||IC.otros}"/></svg></span>`};
 const DEC0=new Set(['COP','CLP','ARS']);
 const LOC={COP:'es-CO',MXN:'es-MX',ARS:'es-AR',CLP:'es-CL',PEN:'es-PE',USD:'es-US',EUR:'es-ES'};
 const pad=n=>String(n).padStart(2,'0');
@@ -979,7 +1012,7 @@ function render(){
  const todaySun=isCur&&isSun(y,m,dNow);
  const libre=disp;
 
- $('disp').textContent=fmt(disp);$('disp').classList.toggle('neg',disp<0);
+ $('disp').innerHTML=esc(fmt(disp)).replace('$','<i>$</i>');$('disp').classList.toggle('neg',disp<0);
  $('fPres').textContent=fmt(pres);$('fGas').textContent=fmt(gas);$('fIngL').textContent=ahoTot?'Para ahorro':'Ingresos extra';$('fIng').textContent=fmt(ahoTot||ing);
  const pct=total>0?Math.min(100,gas/total*100):(gas>0?100:0);
  $('bar').style.width=pct+'%';
@@ -988,17 +1021,17 @@ function render(){
  const r1=v=>(Math.round(v*10)/10).toLocaleString('es-CO');
  $('bar').classList.toggle('hot',disp<0||(isCur&&gp>tp));
  $('pG').innerHTML=total?`${esc(r1(gp))}<small>%</small>`:'—';
- $("pGs").textContent=total?"de tu plata del mes":'Registra la plata del mes';
+ $("pGs").textContent=total?"de tu plata gastada":'Registra la plata del mes';
  $('pT').innerHTML=`${esc(r1(tp))}<small>%</small>`;
- $('tbar').style.width=tp+'%';
- $('pTs').textContent=isCur?`Día ${dNow} de ${nd}`:past?'Mes cerrado':'Mes por venir';
+ $('tbar2').style.left=tp+'%';$('tbar2').hidden=!isCur;
+ $('pTs').textContent=isCur?'del mes transcurrido':past?'mes cerrado':'mes por venir';
  const vd=$('verd');vd.hidden=!(isCur&&total);
  if(isCur&&total){const diff=gp-tp;vd.className='verd '+(diff>0?'hot':'ok');
-  vd.textContent=Math.abs(diff)<1?'Vas justo al ritmo del mes.':diff>0?`Vas ${r1(diff)} puntos por encima del ritmo: has gastado más rápido de lo que pasa el mes.`:`Vas ${r1(-diff)} puntos por debajo del ritmo: bien, te está rindiendo la plata.`}
+  vd.textContent=Math.abs(diff)<1?'Vas justo al ritmo del mes.':diff>0?'Vas gastando más rápido de lo que pasa el mes.':'Buen ritmo: la plata te está rindiendo.'}
 
  let msg;
  if(!total&&!gas)msg='Cuéntame con cuánta plata cuentas este mes para empezar.';
- else if(isCur)msg=libre>0?`Vas bien si gastas máximo ${fmt(libre/Math.max(rem,1))} por día${sd?' (sin domingos)':''}.`:disp===0?'Ya usaste toda la plata del mes.':`Te pasaste por ${fmt(-disp)}. Toca frenar los gastos.`;
+ else if(isCur)msg=libre>0?`${rem===1?'Queda 1 día':'Quedan '+remAll+' días'} de ${mesN(view)}.`:disp===0?'Ya usaste toda la plata del mes.':`Te pasaste por ${fmt(-disp)}. Toca frenar los gastos.`;
  else if(past)msg=disp>=0?`Terminaste el mes con ${fmt(disp)} de sobra.`:`Gastaste ${fmt(-disp)} más de la plata que tenías.`;
  else msg=(fxTot||ahoTot)?`Tendrás ${fmt(total-fxTot-ahoTot)} para el día a día, ya descontados ${[fxTot?fmt(fxTot)+' de fijos':'',ahoTot?fmt(ahoTot)+' de ahorro':''].filter(Boolean).join(' y ')}.`:`Tendrás ${fmt(total)} para gastar este mes.`;
  $('msg').textContent=msg;
@@ -1014,20 +1047,16 @@ function render(){
  $('dAllD').textContent=`${plural(remAll,'día','días')} ${q1}`;
  $('dNoSunD').textContent=`${plural(remNS,'día','días')} ${q1} · ${plural(domingos,'domingo libre','domingos libres')}`;
  $('dAll').setAttribute('aria-pressed',!sd);$('dNoSun').setAttribute('aria-pressed',sd);
- $('dailySub').textContent=isCur?'Desde hoy hasta fin de mes. Toca una opción para usarla.':'Para todo el mes. Toca una opción para usarla.';
 
  /* hoy */
  const gHoy=gasDia.filter(x=>x.f===tdy).reduce((a,x)=>a+x.m,0);
- $('hoyS').hidden=!isCur;
+ $('hoyS').hidden=!isCur;$('hoyH').textContent=isCur?'Hoy puedes gastar':'Podrás gastar por día';
  if(isCur){
   let lim;
   if(sd&&todaySun){lim=0}else{lim=Math.max(0,(libre+gHoy)/Math.max(rem,1))}
-  $('hoy').textContent=fmt(gHoy);
-  if(sd&&todaySun)$('hoyTxt').textContent='Hoy es domingo: día sin gastos';
-  else $('hoyTxt').textContent=total?`de ${fmt(lim)} que te tocan hoy`:'gastado hoy';
   const left=lim-gHoy;
-  $('hoyN').textContent=total?(left>=0?`Te quedan ${fmt(left)}`:`Te pasaste ${fmt(-left)}`):'';
-  $('hoyN').style.color=total?(left<0?'var(--red)':'var(--green)'):'';
+  $('hoyN').textContent=total?fmt(Math.max(0,left)):'—';
+  $('hoyN').style.color=left<0&&total?'var(--red)':'';$('hoyTxt').textContent=total?(left<0?`Hoy te pasaste por ${fmt(-left)}`:sd&&todaySun?'Hoy es domingo: día sin gastos':lim<=0?'Ya no te queda plata este mes':`Llevas ${fmt(gHoy)} de ${fmt(lim)}`):'Pon la plata del mes para calcularlo';
   const hp=lim>0?Math.min(100,gHoy/lim*100):(gHoy?100:0);
   $('hoyBar').style.width=hp+'%';$('hoyBar').classList.toggle('hot',gHoy>lim)}
 
@@ -1035,12 +1064,6 @@ function render(){
  const per=Array(nd).fill(0);gasDia.forEach(x=>{per[+x.f.slice(8)-1]+=x.m});
  {const tg=Math.max(0,total-fxTot-ahoTot)/(cfg.sd?monNS:nd);$('ribbon').innerHTML=per.map((v,i)=>{const d=i+1,fut=isCur?d>dNow:!past,cls=fut?'f':v===0?'z':v>tg&&tg>0?'o':'u';return `<i class="${cls}${isCur&&d===dNow?' t':''}" style="--h:${fut?20:Math.max(22,Math.min(100,tg?v/tg*60:30))}%"></i>`}).join('')}
  $('miniM').textContent=monthLabel(view);$('miniV').textContent=fmt(disp);
- const target=Math.max(0,total-fxTot-ahoTot)/(sd?monNS:nd),mx=Math.max(...per,target*1.25,1);
- $('days').innerHTML=per.map((v,i)=>{const d=i+1,fut=isCur?d>dNow:!past,sun=isSun(y,m,d),lt=sd&&sun?0:target;
-  const lab=(d===1||d%5===0)&&d<nd-1||d===nd?`<em>${d}</em>`:'';
-  return `<div class="d${v>lt&&target>0?' over':''}${sun?' sun':''}${v?' has':''}${isCur&&d===dNow?' now':''}${fut&&!v?' fut':''}" title="${sun?'Domingo ':'Día '}${d}: ${esc(fmt(v))}"><b style="height:${v/mx*100}%"></b>${lab}</div>`}).join('')
-  +(target>0?`<div class="lim" style="bottom:calc(20px + ${target/mx}*(100% - 44px))"><span>${esc(fmt(target))}/día</span></div>`:'');
- $('dLeg').textContent=target>0?`Línea: meta diaria${sd?' sin domingos':''}${fxTot?', ya sin los fijos':''}. Naranja: días en que te pasaste.`:'Cuando registres la plata del mes verás aquí la meta diaria.';
 
  /* fijos */
  $('fxh').innerHTML=FX.length?`<span>Total <b>${esc(fmt(fxTot))}</b></span><span>Ya descontado del mes</span>`:'<span>Arriendo, servicios, planes… Se descuentan solos de tu plata al empezar cada mes.</span>';
@@ -1121,12 +1144,10 @@ function render(){
  /* categorías */
  const byC={};gasDia.forEach(x=>{byC[x.c]=(byC[x.c]||0)+x.m});FX.forEach(f=>{byC[f.c]=(byC[f.c]||0)+f.m});
  const cs=Object.entries(byC).sort((a,b)=>b[1]-a[1]),cm=cs[0]?.[1]||1;
- const CC={comida:'#f5a524',didi:'#3b82f6',bus:'#22d3ee',gasolina:'#a78bfa',salud:'#f87171',ocio:'#4ade80',compras:'#f472b6',otros:'#94a3b8',transporte:'#22d3ee',casa:'#c084fc',deudas:'#cbd5e1',mercado:'#4ade80'};
- const XP=['#facc15','#fb923c','#2dd4bf','#c084fc','#e879f9','#a3e635'];(cfg.catCustom||[]).forEach((c,i)=>{CC[c.id]=XP[i%XP.length]});
- const col=c=>CC[c]||'#94a3b8';
+
  let dn='';if(cs.length){const R=48,C=2*Math.PI*R,g=cs.length>1?1.6:0;let off=0;
-  dn=`<div class="donut"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--card2)" stroke-width="14"/>`+cs.map(([c,v])=>{const L=v/gas*C,seg=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${col(c)}" stroke-width="14" stroke-dasharray="${Math.max(0,L-g).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"/>`;off+=L;return seg}).join('')+`</svg><div class="c"><b>${esc(fmt(gas))}</b><small>gastado en ${esc(MES[+view.slice(5)-1].toLowerCase())}</small></div></div>`}
- $('cats').innerHTML=cs.length?dn+cs.map(([c,v])=>{const k=CAT[c]||CAT.otros;const pc=v/gas*100;return `<button class="cat" data-cat="${esc(c)}">${icon(c).replace('class="ic"','class="ic" style="--cc:'+col(c)+'"')}<span class="n">${esc(k[1])}</span><span class="v">${esc(fmt(v))}<small>${pc>0&&pc<1?'menos de 1':Math.round(pc)}% del gasto</small></span><div class="b"><i style="width:${v/cm*100}%;background:${col(c)}"></i></div></button>`}).join('')
+  dn=`<div class="donut"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--card2)" stroke-width="14"/>`+cs.map(([c,v])=>{const L=v/gas*C,seg=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${colorOf(c)}" stroke-width="14" stroke-dasharray="${Math.max(0,L-g).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"/>`;off+=L;return seg}).join('')+`</svg><div class="c"><b${fmt(gas).length>11?' style="font-size:17px"':''}>${esc(fmt(gas))}</b><small>gastado en ${esc(MES[+view.slice(5)-1].toLowerCase())}</small></div></div>`}
+ $('cats').innerHTML=cs.length?dn+cs.map(([c,v])=>{const k=CAT[c]||CAT.otros;const pc=v/gas*100;return `<button class="cat" data-cat="${esc(c)}">${icon(c)}<span class="n">${esc(k[1])}</span><span class="v">${esc(fmt(v))}<small>${pc>0&&pc<1?'menos de 1':Math.round(pc)}% del gasto</small></span><div class="b"><i style="width:${v/cm*100}%;background:${colorOf(c)}"></i></div></button>`}).join('')
   :'<p class="empty">Aún no hay gastos este mes.</p>';
 
  /* proyección: ritmo diario hasta hoy, extendido a los días que faltan */
