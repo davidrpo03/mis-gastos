@@ -651,6 +651,15 @@ button.gr:active,label.gr:active{background:#1c1f26}
 .qsum{padding:14px 16px!important;margin:10px 0 12px}.qsum .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.qsum .top{flex-wrap:wrap}.qsum .top>div:first-child{min-width:0;max-width:100%}
 .qsum small{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qsum .num{display:block;font-size:26px;font-weight:600;line-height:1.2}.qsum p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.35}.qsum p+p{margin-top:1px}
 .qsum .seg{flex:none;grid-template-columns:auto auto}.qsum .seg button{font-size:13px;min-height:36px;padding:0 13px}
+
+/* ===== foto del grupo ===== */
+.gfo{display:block;position:relative;width:100%;aspect-ratio:16/9;padding:0;border:0;overflow:hidden;background:#14171d;color:var(--ink);text-align:start}
+.gfo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-select:none;user-select:none}
+.gfo::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgb(13 15 19/.72) 62%,var(--card))}
+.gfo .t{position:absolute;left:18px;right:18px;bottom:12px;z-index:1}.gfo .t b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.25}.gfo .t small{display:block;color:#d5d8df}.gfo .t{text-shadow:0 1px 10px rgb(0 0 0/.7)}.gfl em{white-space:nowrap}
+.gcard.cf{padding-top:0!important;overflow:hidden}.gcard .gfo{width:calc(100% + 36px);margin:0 -18px}.gcard.cf .gtop{margin-top:14px}
+.gpie{display:flex;flex-wrap:wrap;border-top:1px solid var(--sep)}.gpie button,.gpie label{flex:1 1 auto;width:auto}.gpie .gadd{border-top:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 8px}.gpie .gadd+.gadd{border-left:1px solid var(--sep)}.gpie svg{width:20px;height:20px;flex:none}
+#foB{border-radius:18px;touch-action:none;cursor:grab}#foD .smok{margin-top:0}#foD .gpie{border:0;margin-top:-8px}#foD .q{color:var(--red)}#foC{display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}.fon{margin:0;color:var(--mute);font-size:14px;line-height:1.4;text-align:center}
 </style>
 </head>
 <body>
@@ -857,6 +866,18 @@ button.gr:active,label.gr:active{background:#1c1f26}
  </form>
 </dialog>
 
+<dialog id="foD" aria-labelledby="foT">
+ <form id="foF" novalidate>
+  <div class="grab"></div>
+  <h2 id="foT" tabindex="-1" autofocus>Foto</h2>
+  <div class="gfo" id="foB"></div>
+  <p class="fon">Muévela con el dedo para acomodarla. Se guarda solo en este celular y no va en tus respaldos.</p>
+  <button class="btn acc smok">Listo</button>
+  <div class="gpie"><label class="smx" id="foC">Cambiar foto<input type="file" id="foI2" accept="image/*" class="vh"></label><button type="button" class="smx q" id="foQ">Quitar foto</button></div>
+ </form>
+</dialog>
+<input type="file" id="foIn" accept="image/*" class="vh" tabindex="-1" aria-label="Elegir una foto">
+
 <dialog id="semD" aria-labelledby="smT">
  <form id="smF" novalidate>
   <div class="grab"></div>
@@ -1043,6 +1064,12 @@ const plural=(n,a,b)=>n+' '+(n===1?a:b);
 /* ---------- guardado ---------- */
 const LS='misgastos.v1';
 const S={mode:null,db:null,base:null};
+// Fotos de los grupos de ahorro. Van aparte de los datos: si una foto falla o no cabe, los gastos no se tocan.
+const LSF='misgastos.foto.',FO=new Map();let foK='',foN='';
+function foPos(im,r){im.style.objectPosition=`${r.x}% ${r.y}%`}
+function foArma(k,r){const el=new Image();el.alt='';el.decoding='sync';el.draggable=false;el.src=r.d;foPos(el,r);FO.set(k,{r,el})}
+function foLee(){try{for(let i=0;i<localStorage.length;i++){const c=localStorage.key(i);if(!c.startsWith(LSF))continue;try{const r=JSON.parse(localStorage.getItem(c));if(/^data:image\/jpeg;base64,/.test(r.d))foArma(c.slice(LSF.length),{d:r.d,x:+r.x||0,y:+r.y||0})}catch(e){}}}catch(e){}}
+foLee();
 // Guarda y comprueba. LSC es una copia de emergencia: se escribe solo cuando la principal quedó bien.
 const LSC='misgastos.copia',LSD='misgastos.danado';let saveFail=false,loadNote='';
 function lsSave(){const t=JSON.stringify({movs:Object.fromEntries(movs),cfg});let ok=false;
@@ -1282,14 +1309,17 @@ function render(){
  const grupo=L=>{const ord=L.slice().sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9')||a.n.localeCompare(b.n)),A=ord.filter(a=>a.meta>0),ani=A.length>0&&A.length<5,metaT=ani&&L.every(a=>a.meta>0||!(acum(a)>0))?A.reduce((t,a)=>t+a.meta,0):0;
   const g=L[0].g,tot=L.reduce((t,a)=>t+Math.max(0,acum(a)),0),ids=new Set(L.map(a=>a.id)),en=ym=>metasOf(ym).filter(a=>ids.has(a.id)).reduce((t,a)=>t+a.m,0),ya=en(view),con=L.filter(a=>atYm(a,effYm()).m>0||acum(a)>0);
   const prox=L.filter(a=>a.desde>view&&a.m>0).map(a=>a.desde).sort()[0],fal=L.map(faltaPara).filter(x=>x!=null),f=fal.reduce((t,x)=>t+x,0),des=L.filter(a=>a.vence&&daysTo(a.vence)>=0&&!con.includes(a)).length;
-  return `<div class="card gcard"><div class="hd">${icon('ahorro')}<span class="t"><b>${esc(g)}</b><small>${ya?`Apartas ${esc(fmt(ya))} al mes`:prox?`Desde ${esc(monthLabel(prox).toLowerCase())} apartas ${esc(fmt(en(prox)))} al mes`:'Sin aportes este mes'}</small></span></div>
+  const fk=llano(g),fo=FO.get(fk),tit=`<span class="t"><b>${esc(g)}</b><small>${ya?`Apartas ${esc(fmt(ya))} al mes`:prox?`Desde ${esc(monthLabel(prox).toLowerCase())} apartas ${esc(fmt(en(prox)))} al mes`:'Sin aportes este mes'}</small></span>`;
+  return `<div class="card gcard${fo?' cf':''}">${fo?`<button type="button" class="gfo" data-fk="${esc(fk)}" data-fn="${esc(g)}" aria-label="Foto de ${esc(g)}. Toca para acomodarla, cambiarla o quitarla">${tit}</button>`:`<div class="hd">${icon('ahorro')}${tit}</div>`}
   <div class="gtop">${ani?anillos(A):''}<div><div class="num">${esc(fmt(tot))}</div>${metaT?`<small class="de">de ${esc(fmt(metaT))}</small>`:''}<small class="est${f>0?' w':''}">${f>0?`A este paso te faltarían ${esc(fmt(f))} para los vencimientos`:!L.some(a=>a.desde<=curYm&&con.includes(a))?(fal.length?'Con ese plan pagas todo a tiempo':'Todavía no empieza'):`${con.length===1?'Ahorrado':`Ahorrado entre los ${con.length}`}${des?`. Falta cubrir ${plural(des,'vencimiento','vencimientos')}`:fal.length?'. Vas al día':''}`}</small>
-  </div></div>${ord.map(a=>fila(a,g,ani?ACOL[A.indexOf(a)]||'#3a3f49':'')).join('')}<button type="button" class="gadd" data-ga="${esc(g)}">+ Agregar a ${esc(g)}</button></div>`};
+  </div></div>${ord.map(a=>fila(a,g,ani?ACOL[A.indexOf(a)]||'#3a3f49':'')).join('')}<div class="gpie"><button type="button" class="gadd" data-ga="${esc(g)}">+ Agregar a ${esc(g)}</button>${fo?'':`<button type="button" class="gadd" data-fk="${esc(fk)}" data-fn="${esc(g)}"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></svg>Poner foto</button>`}</div></div>`};
  $('ahList').innerHTML=[...gr.values()].map(grupo).join('')+solos.map(a=>{const ac=acum(a),started=a.desde<=curYm,m=atYm(a,view).m;
   const rng=`${m>0?esc(fmt(m))+' al mes · ':''}${started?'desde':'empieza en'} ${esc(monthLabel(a.desde).toLowerCase())}${a.hasta?' hasta '+esc(monthLabel(a.hasta).toLowerCase()):''}${a.vence?' · vence '+esc(fdate(a.vence)):''}`;
   return `<button class="ahc" data-ah="${esc(a.id)}"><div class="hd">${icon('ahorro')}<span class="t"><b>${esc(a.n)}</b><small>${rng}</small></span></div>
   <div class="ac"><span class="num">${esc(fmt(Math.max(0,ac)))}</span><span>${a.meta?'de '+esc(fmt(a.meta))+' · '+Math.min(100,Math.round(Math.max(0,ac)/a.meta*100))+'%':started?'ahorrado':'aún no empieza'}</span></div>
   ${a.meta?`<div class="meter"><span style="width:${Math.min(100,Math.max(0,ac)/a.meta*100)}%"></span></div>`:''}</button>`}).join('');
+ // La imagen se crea una sola vez y se vuelve a poner: así no parpadea cada vez que se pinta.
+ $('ahList').querySelectorAll('.gfo').forEach(b=>b.prepend(FO.get(b.dataset.fk).el));
 
  drawAlerts();
  {const w=semana(lunesDe(tdy));$('semS').hidden=!w.primero;$('semR').textContent=rangoSem(w.l);$('semV').textContent=fmt(w.tot)}
@@ -1597,7 +1627,32 @@ $('ahSugG').addEventListener('click',e=>{const j=e.target.closest('[data-gj]'),n
  if(j){const sg=grupoSugerido();if(!sg)return;const old=cfg.metas.slice();cfg.metas=old.map(a=>sg.ids.includes(a.id)?{...a,g:sg.w}:a);saveCfg();toast(`Quedaron juntos en ${sg.w}`,()=>{cfg.metas=old;saveCfg()})}
  if(n){try{const L=JSON.parse(localStorage.getItem('misgastos.nogrupo')||'[]');localStorage.setItem('misgastos.nogrupo',JSON.stringify([...L,n.dataset.gn]))}catch(x){}render()}});
 $('ahX').onclick=()=>closeSheet($('ahD'));
-$('ahList').addEventListener('click',e=>{const ga=e.target.closest('[data-ga]');if(ga){openAh(null,ga.dataset.ga);return}const b=e.target.closest('[data-ah]');if(!b)return;const a=(cfg.metas||[]).find(x=>x.id===b.dataset.ah);if(a)openAh(a)});
+/* ---------- foto del grupo ---------- */
+// Guarda la foto y comprueba que los datos siguen cabiendo. Si no, la quita.
+function foGuarda(k,r){const c=LSF+k,t=JSON.stringify(r);let old=null,ok=false;
+ try{old=localStorage.getItem(c);localStorage.setItem(c,t);ok=localStorage.getItem(c)===t&&lsSave()&&localStorage.getItem(LSC)===localStorage.getItem(LS)}catch(e){}
+ if(!ok){try{old?localStorage.setItem(c,old):localStorage.removeItem(c)}catch(e){try{localStorage.removeItem(c)}catch(_){}}lsSave()}
+ return ok}
+// Reduce la foto al tamaño de la tarjeta. Al redibujarla se va también la ubicación que guarda la cámara.
+async function foReduce(f){const u=URL.createObjectURL(f);
+ try{const im=new Image();await new Promise((a,b)=>{im.onload=a;im.onerror=b;im.src=u});const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw 0;
+  let e=Math.min(1,Math.max(1080/w,608/h),2400/Math.max(w,h)),q=.84;const c=document.createElement('canvas'),x=c.getContext('2d');
+  for(let i=0;i<9;i++){c.width=Math.max(1,Math.round(w*e));c.height=Math.max(1,Math.round(h*e));x.fillStyle='#0d0f13';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+   const d=c.toDataURL('image/jpeg',q);if(d.length<400000)return d;if(q>.66)q-=.08;else e*=.85}
+  throw 0}finally{URL.revokeObjectURL(u)}}
+for(const i of ['foIn','foI2'])$(i).addEventListener('change',async e=>{const f=e.target.files[0],k=foK;e.target.value='';if(!f||!k)return;let d;
+ try{d=await foReduce(f)}catch(_){toast('No se pudo abrir esa foto. Prueba con otra.');return}
+ const r={d,x:50,y:50};if(!foGuarda(k,r)){toast('No hay espacio en el celular para la foto. Tus datos están bien.');return}
+ tHide();foArma(k,r);render();openFo()});
+function openFo(){const F=FO.get(foK);if(!F)return;$('foT').textContent='Foto de '+foN;$('foB').innerHTML=`<img alt="" draggable="false"><span class="t"><b>${esc(foN)}</b></span>`;const im=$('foB').firstChild;im.src=F.r.d;foPos(im,F.r);openSheet($('foD'))}
+{const B=$('foB');let id=null,x0=0,y0=0,a=null;
+ B.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button||!FO.has(foK))return;id=e.pointerId;x0=e.clientX;y0=e.clientY;a={...FO.get(foK).r};try{B.setPointerCapture(id)}catch(_){}});
+ B.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const F=FO.get(foK),im=B.querySelector('img'),W=B.clientWidth,H=B.clientHeight,p=im.naturalWidth/im.naturalHeight||1,w=Math.max(W,H*p),c=(v,m,t)=>t<1?50:Math.max(0,Math.min(100,v-m/t*100));
+  F.r.x=c(a.x,e.clientX-x0,w-W);F.r.y=c(a.y,e.clientY-y0,w/p-H);foPos(im,F.r);foPos(F.el,F.r)});
+ const fin=e=>{if(e.pointerId!==id)return;id=null;const r=FO.get(foK)?.r;if(r&&(r.x!==a.x||r.y!==a.y))foGuarda(foK,r)};B.addEventListener('pointerup',fin);B.addEventListener('pointercancel',fin)}
+$('foF').addEventListener('submit',e=>{e.preventDefault();closeSheet($('foD'))});
+$('foQ').onclick=()=>{const k=foK,F=FO.get(k);if(!F)return;try{localStorage.removeItem(LSF+k)}catch(e){}FO.delete(k);closeSheet($('foD'));render();toast('Foto quitada',()=>{if(foGuarda(k,F.r)){FO.set(k,F);render()}})};
+$('ahList').addEventListener('click',e=>{const ga=e.target.closest('[data-ga]');if(ga){openAh(null,ga.dataset.ga);return}const fk=e.target.closest('[data-fk]');if(fk){foK=fk.dataset.fk;foN=fk.dataset.fn;FO.has(foK)?openFo():$('foIn').click();return}const b=e.target.closest('[data-ah]');if(!b)return;const a=(cfg.metas||[]).find(x=>x.id===b.dataset.ah);if(a)openAh(a)});
 $('uOk').onclick=()=>{const m=parse($('uM').value);if(!(m>0)){$('ahErr').textContent='Escribe cuánto usaste.';return}
  ahEdit.usos.push({m,n:$('uN').value.trim(),f:today()});$('uM').value='';$('uN').value='';$('ahErr').textContent='';drawUsos();
  cfg.metas=(cfg.metas||[]).map(x=>x.id===ahEdit.id?{...x,usos:ahEdit.usos.slice()}:x);saveCfg();toast('Uso registrado')};
