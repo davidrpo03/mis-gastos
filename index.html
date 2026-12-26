@@ -636,6 +636,11 @@ button.gr:active,label.gr:active{background:#1c1f26}
 #spl{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#000;animation:splO .34s ease .62s both}#spl img{border-radius:25px;animation:splI .5s cubic-bezier(.2,.9,.25,1) both}
 @keyframes splO{to{opacity:0;visibility:hidden}}@keyframes splI{from{opacity:0;transform:scale(.84)}}
 @media(prefers-reduced-motion:reduce){#spl{display:none}.rings .v{animation:none}.donut [data-dc],#cats .cat{transition:none}}
+
+/* ===== la fecha te acompaña ===== */
+#list{overflow:clip}#list .dia+.dia{border-top:1px solid var(--sep)}
+#list .dh{position:sticky;top:env(safe-area-inset-top);z-index:3;padding:12px 16px 10px!important;font-size:14px!important;color:var(--ink);background:rgb(19 21 27/.95);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 1px 0 rgb(255 255 255/.07)}
+#list .dh span:last-child{font-weight:600}
 </style>
 </head>
 <body>
@@ -1382,8 +1387,8 @@ const row=(x,withDate)=>{const k=CAT[x.c]||CAT.otros;const sub=[withDate?(+x.f.s
   return `<button class="mv" data-id="${esc(x.id)}">${icon(x.c)}<span class="t"><b>${esc(k[1])}${x.fx?'<span class="tagfx">fijo</span>':''}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="amt${x.t==='i'?' in':''}">${x.t==='i'?'+':'−'}${esc(fmt(x.m))}</span></button>`};
  if(ord!=='f'&&vis.length){$('list').innerHTML=`<div class="dh"><span>${ord==='d'?'De mayor a menor':'De menor a mayor'}</span><span>${plural(vis.length,'movimiento','movimientos')}</span></div><div class="grp">${vis.map(x=>row(x,true)).join('')}</div>`;return}
  $('list').innerHTML=groups.length?groups.map(g=>{const tg=g.l.filter(x=>x.t==='g').reduce((a,x)=>a+x.m,0);
-  return `<div class="dh"><span>${esc(dayName(g.f))}</span><span>${tg?'−'+esc(fmt(tg)):''}</span></div><div class="grp">`+g.l.map(x=>{const k=CAT[x.c]||CAT.otros;
-   return `<button class="mv" data-id="${esc(x.id)}">${icon(x.c)}<span class="t"><b>${esc(k[1])}${x.fx?'<span class="tagfx">fijo</span>':''}</b>${x.n?`<small>${esc(x.n)}</small>`:''}</span><span class="amt${x.t==='i'?' in':''}">${x.t==='i'?'+':'−'}${esc(fmt(x.m))}</span></button>`}).join('')+'</div>'}).join('')
+  return `<div class="dia"><div class="dh"><span>${esc(dayName(g.f))}</span><span>${tg?'−'+esc(fmt(tg)):''}</span></div><div class="grp">`+g.l.map(x=>{const k=CAT[x.c]||CAT.otros;
+   return `<button class="mv" data-id="${esc(x.id)}">${icon(x.c)}<span class="t"><b>${esc(k[1])}${x.fx?'<span class="tagfx">fijo</span>':''}</b>${x.n?`<small>${esc(x.n)}</small>`:''}</span><span class="amt${x.t==='i'?' in':''}">${x.t==='i'?'+':'−'}${esc(fmt(x.m))}</span></button>`}).join('')+'</div></div>'}).join('')
   :`<div class="card"><p class="empty">${ql?'Nada coincide con la búsqueda.':'Sin movimientos este mes. Toca “+ Gasto” para anotar el primero.'}</p></div>`;
 }
 
