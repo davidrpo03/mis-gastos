@@ -973,7 +973,7 @@ function drawAlerts(){const out=[];const tdy=today();
   if(d<=7&&(st.tot||st.gas)&&seen!==pym){const sv=st.tot-st.gas;out.unshift(`<div class="alert ${sv>=0?'ok':''}"><span class="ic">${svgOf(ICU.cierre)}</span><div class="t"><b>Así cerraste ${mesN(pym)}</b><small>${sv>=0?'Te sobraron '+esc(fmt(sv)):'Te pasaste por '+esc(fmt(-sv))} de ${esc(fmt(st.tot))}.</small><div class="ac"><button id="aCi">Ver resumen</button><button class="l" id="aCx">Cerrar</button></div></div></div>`)}}
  $('alerts').innerHTML=out.join('');
  {const b=$('aCi'),x=$('aCx'),pym=shiftYm(ymOf(today()),-1);const mark=()=>{try{localStorage.setItem('misgastos.cierre',pym)}catch(e){}};
-  if(b)b.onclick=()=>{mark();view=pym;setTab('resumen',true);render()};if(x)x.onclick=()=>{mark();render()}}
+  if(b)b.onclick=()=>{mark();goMonth(pym);setTab('resumen',true);render()};if(x)x.onclick=()=>{mark();render()}}
  const b1=$('aBk');if(b1)b1.onclick=saveBackup;const b2=$('aSn');if(b2)b2.onclick=()=>{const t=new Date();t.setHours(24,0,0,0);bkSet({snooze:t.getTime()});render()}}
 function catsOf(ym,upto){const o={};for(const x of movs.values()){if(!x.f||!x.f.startsWith(ym)||x.fx||x.t!=='g'||+x.f.slice(8)>upto)continue;o[x.c]=(o[x.c]||0)+x.m}
  for(const f of fijosOf(ym))o[f.c]=(o[f.c]||0)+f.m;return o}
@@ -1227,7 +1227,8 @@ $('frm').addEventListener('submit',e=>{e.preventDefault();
  const f=$('fF').value||today();
  const o={id:edit?.id||('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),t:tipo,m,c:document.querySelector('[name=cat]:checked')?.value||'otros',n:$('fN').value.trim(),f,ts:edit?.ts||Date.now(),...(edit?.fx?{fx:edit.fx}:{})};
  const wasEdit=!!edit;closeSheet($('dlg'));saveMov(o);
- if(ymOf(f)!==view){view=ymOf(f);render()}
+ if((rgA&&f<rgA)||(rgB&&f>rgB)){rgClear();render()}
+ if(ymOf(f)!==view){goMonth(ymOf(f));render()}
  toast(wasEdit?'Cambios guardados':(tipo==='g'?'Gasto anotado':'Ingreso anotado'))});
 $('fDel').onclick=()=>{const o=edit;closeSheet($('dlg'));delMov(o.id);toast('Movimiento eliminado',()=>saveMov(o))};
 $('list').addEventListener('click',e=>{const b=e.target.closest('.mv');if(b&&movs.has(b.dataset.id))openMov(null,movs.get(b.dataset.id))});
@@ -1340,7 +1341,7 @@ $('ahF').addEventListener('submit',e=>{e.preventDefault();
  const list=(cfg.metas||[]).filter(x=>x.id!==o.id);list.push(old?changeFrom(old,o,effYm()):o);cfg.metas=list;
  closeSheet($('ahD'));saveCfg();toast(ahEdit?'Ahorro actualizado':'Ahorro creado')});
 $('ahDel').onclick=()=>{const old=(cfg.metas||[]).slice(),id=ahEdit.id;const e=effYm();cfg.metas=old.flatMap(x=>x.id!==id?[x]:x.desde>=e?[]:[{...x,borrado:e}]);closeSheet($('ahD'));saveCfg();toast('Ahorro eliminado',()=>{cfg.metas=old;saveCfg()})};
-$('anList').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(!b)return;const k=b.dataset.ym<view?-1:1;view=b.dataset.ym;setTab('inicio');render();scrollTo({top:0,behavior:RM?'auto':'smooth'});swap(k)});
+$('anList').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(!b)return;const k=b.dataset.ym<view?-1:1;goMonth(b.dataset.ym);setTab('inicio');render();scrollTo({top:0,behavior:RM?'auto':'smooth'});swap(k)});
 
 /* ---------- gastos fijos ---------- */
 let fxEdit=null;
@@ -1405,7 +1406,7 @@ $('ncOk').onclick=()=>{const n=$('ncN').value.trim();if(!n){$('ncN').focus();ret
  if(gastoCats().some(c=>c[1].toLowerCase()===n.toLowerCase())){toast('Ya existe una categoría con ese nombre');return}
  cfg.catCustom=(cfg.catCustom||[]).concat({id:'c_'+Date.now().toString(36),n,icon:ncIcon});$('ncN').value='';saveCfg();drawCatSet();toast('Categoría agregada')};
 
-$('tend').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(!b)return;view=b.dataset.ym;render()});
+$('tend').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(!b)return;goMonth(b.dataset.ym);render()});
 
 /* ---------- bienvenida ---------- */
 let obStep=1;
@@ -1434,7 +1435,10 @@ $('rgA').addEventListener('change',rgApply);$('rgB').addEventListener('change',r
 $('rgBox').addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b)return;const t=new Date();let a;
  if(b.dataset.rq==='y')a=t.getFullYear()+'-01-01';else{const d=new Date(t);d.setDate(d.getDate()-(+b.dataset.rq-1));a=dstr(d)}
  $('rgA').value=a;$('rgB').value=today();rgApply()});
-$('rgX').onclick=()=>{rgA=rgB='';$('rgA').value=$('rgB').value='';$('rgBox').hidden=true;$('rgBtn').setAttribute('aria-expanded','false');render()};
+function rgClear(){rgA=rgB='';$('rgA').value=$('rgB').value='';$('rgBox').hidden=true;$('rgBtn').setAttribute('aria-expanded','false')}
+// Cambiar de mes quita el filtro de fechas: si no, la lista seguiría mostrando los días de antes.
+function goMonth(ym){if(ym!==view)rgClear();view=ym}
+$('rgX').onclick=()=>{rgClear();render()};
 
 /* ---------- pestañas ---------- */
 let tab='inicio';
@@ -1446,8 +1450,8 @@ setTab(tab);
 
 /* ---------- navegación y avisos ---------- */
 const swap=k=>{const m=document.querySelector('main');if(RM)return;m.style.setProperty('--sx',k*-24+'px');m.classList.remove('swap');void m.offsetWidth;m.classList.add('swap')};
-$('prev').onclick=()=>{view=shiftYm(view,-1);render();swap(-1)};
-$('next').onclick=()=>{view=shiftYm(view,1);render();swap(1)};
+$('prev').onclick=()=>{goMonth(shiftYm(view,-1));render();swap(-1)};
+$('next').onclick=()=>{goMonth(shiftYm(view,1));render();swap(1)};
 let tT,undoFn;
 function toast(t,undo,label){if(saveFail){$('toast').hidden=true;return}
  $('tMsg').textContent=t;undoFn=undo;$('tUndo').textContent=label||'Deshacer';$('tUndo').hidden=!undo;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,undo?6000:2500)}
