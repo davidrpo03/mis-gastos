@@ -641,6 +641,16 @@ button.gr:active,label.gr:active{background:#1c1f26}
 #list{overflow:clip}#list .dia+.dia{border-top:1px solid var(--sep)}
 #list .dh{position:sticky;top:env(safe-area-inset-top);z-index:3;padding:12px 16px 10px!important;font-size:14px!important;color:var(--ink);background:rgb(19 21 27/.95);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 1px 0 rgb(255 255 255/.07)}
 #list .dh span:last-child{font-weight:600}
+
+/* ===== barras que se tocan ===== */
+#rbW{display:flow-root;position:relative;-webkit-touch-callout:none}
+.rtip{position:absolute;left:0;bottom:calc(100% - 13px);z-index:2;padding:6px 13px 7px;border-radius:13px;background:#f3f4f6;color:#0b0d11;white-space:nowrap;text-align:center;box-shadow:0 6px 20px rgb(0 0 0/.45);pointer-events:none}.rtip[hidden]{display:none}
+.rtip small{display:block;font-size:12px;line-height:1.3;color:#5b616c;font-weight:500}.rtip b{display:block;font:600 17px/1.2 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ribbon i{transition:height .5s var(--ease-out),opacity .15s}.ribbon.sc i{opacity:.32}.ribbon.sc i.on{opacity:1}.ribbon.sc i.on.z{background:#fff}
+/* ===== buscar con total ===== */
+.qsum{padding:14px 16px!important;margin:10px 0 12px}.qsum .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.qsum .top{flex-wrap:wrap}.qsum .top>div:first-child{min-width:0;max-width:100%}
+.qsum small{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qsum .num{display:block;font-size:26px;font-weight:600;line-height:1.2}.qsum p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.35}.qsum p+p{margin-top:1px}
+.qsum .seg{flex:none;grid-template-columns:auto auto}.qsum .seg button{font-size:13px;min-height:36px;padding:0 13px}
 </style>
 </head>
 <body>
@@ -659,7 +669,7 @@ button.gr:active,label.gr:active{background:#1c1f26}
    <p class="lbl">Plata disponible</p>
    <p class="big" id="disp">—</p>
    <p id="msg">Cargando tus datos…</p>
-   <div class="ribbon" id="ribbon" aria-label="Gasto de cada día del mes"></div><div class="rax"><span style="left:1.61%">1</span><span style="left:24.19%">8</span><span style="left:46.77%">15</span><span style="left:69.35%">22</span><span style="left:98.39%">31</span></div>
+   <div id="rbW"><div class="rtip" id="rTip" aria-hidden="true" hidden></div><div class="ribbon" id="ribbon" aria-label="Gasto de cada día del mes"></div><div class="rax"><span style="left:1.61%">1</span><span style="left:24.19%">8</span><span style="left:46.77%">15</span><span style="left:69.35%">22</span><span style="left:98.39%">31</span></div></div>
   </div>
   <h1 class="pt" data-tab="movs">Movimientos</h1>
   <h1 class="pt" data-tab="ahorros">Ahorros y préstamos</h1>
@@ -761,6 +771,7 @@ button.gr:active,label.gr:active{background:#1c1f26}
  <section data-tab="movs" class="movsec">
   <div class="card calc" id="cal"></div>
   <div class="lh"><h2>Movimientos</h2><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar" aria-label="Buscar movimientos"></label></div>
+  <div class="card qsum" id="qSum" hidden></div>
   <div class="seg seg3" id="ord" role="group" aria-label="Ordenar movimientos"><button type="button" data-o="f" aria-pressed="true">Por fecha</button><button type="button" data-o="d" aria-pressed="false">Mayor a menor</button><button type="button" data-o="a" aria-pressed="false">Menor a mayor</button></div>
   <div class="rng">
    <button type="button" class="rgb" id="rgBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="rgLbl">Filtrar por fechas</span></button>
@@ -1015,7 +1026,7 @@ const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dstr(new Date());
 const ymOf=s=>s.slice(0,7);
 
-let hoyRes=null,dnSel=null,dnD={L:[],tot:0,base:''};let rgA='',rgB='';let ord='f';try{ord=localStorage.getItem('misgastos.ord')||'f'}catch(e){}
+let qAll=false,barD={per:[],max:0},hoyRes=null,dnSel=null,dnD={L:[],tot:0,base:''};let rgA='',rgB='';let ord='f';try{ord=localStorage.getItem('misgastos.ord')||'f'}catch(e){}
 let movs=new Map(),cfg={cur:'COP',base:0,pres:{},sd:false},ready=false,view=ymOf(today()),q='';
 let fmtC={};
 const fmt=v=>{const c=cfg.cur||'COP';fmtC[c]??=new Intl.NumberFormat(LOC[c]||'es',{style:'currency',currency:c,maximumFractionDigits:DEC0.has(c)?0:2,minimumFractionDigits:0});return fmtC[c].format(v)};
@@ -1245,6 +1256,7 @@ function render(){
 
  /* gráfica */
  const per=Array(nd).fill(0);gasDia.forEach(x=>{per[+x.f.slice(8)-1]+=x.m});
+ barQuita();barD={ym:view,per,max:Math.max(isCur?dNow:past?nd:0,...gasDia.map(x=>+x.f.slice(8)))};
  {const tg=Math.max(0,total-fxTot-ahoTot)/(cfg.sd?monNS:nd);$('ribbon').innerHTML=per.map((v,i)=>{const d=i+1,fut=isCur?d>dNow:!past,cls=fut?'f':v===0?'z':v>tg&&tg>0?'o':'u';return `<i class="${cls}${isCur&&d===dNow?' t':''}" style="--h:${fut?20:Math.max(22,Math.min(100,tg?v/tg*60:30))}%"></i>`}).join('')}
  $('miniM').textContent=monthLabel(view);$('miniV').textContent=fmt(disp);
 
@@ -1364,35 +1376,55 @@ function render(){
   $('cal').innerHTML=h}
 
  /* movimientos */
- const ql=q.trim().toLowerCase();
- const rgOn=!!(rgA||rgB);
- const src=rgOn?[...movs.values()].filter(x=>x.f&&!x.fx&&(!rgA||x.f>=rgA)&&(!rgB||x.f<=rgB)):items;
- const vis=src.filter(x=>!ql||(x.n||'').toLowerCase().includes(ql)||(CAT[x.c]?.[1]||'').toLowerCase().includes(ql)||String(x.m).includes(ql.replace(/\D/g,'')||'§'))
+ // Busca en la nota y la categoría, con o sin tildes. En los montos, solo si escribes un número.
+ const ql=llano(q.trim()),dig=/^[\d.,$\s]+$/.test(ql)?ql.replace(/\D/g,''):'';if(ql.length<2)qAll=false;
+ const coin=x=>llano(x.n||'').includes(ql)||llano(CAT[x.c]?.[1]||'').includes(ql)||(dig&&String(x.m).replace(/\D/g,'').includes(dig));
+ const rgOn=!!(rgA||rgB),todos=ql&&!rgOn?[...movs.values()].filter(x=>x.f&&!x.fx&&coin(x)):[];
+ const src=rgOn?[...movs.values()].filter(x=>x.f&&!x.fx&&(!rgA||x.f>=rgA)&&(!rgB||x.f<=rgB)):qAll?todos:items;
+ const vis=src.filter(x=>!ql||coin(x))
   .sort((a,b)=>ord==='d'?b.m-a.m||b.f.localeCompare(a.f):ord==='a'?a.m-b.m||b.f.localeCompare(a.f):b.f.localeCompare(a.f)||b.ts-a.ts);
+ {const sm=$('qSum');sm.hidden=!(ql.length>1&&todos.length);
+  if(!sm.hidden){const g=vis.filter(x=>x.t==='g'),gt=g.reduce((a,x)=>a+x.m,0),en=vis.filter(x=>x.t==='i'),et=en.reduce((a,x)=>a+x.m,0),solo=!g.length&&en.length;
+   const nom=new Set(todos.map(x=>llano(x.n||''))).size===1&&llano(todos[0].n||'').includes(ql)?todos[0].n:new Set(todos.map(x=>x.c)).size===1&&llano((CAT[todos[0].c]||CAT.otros)[1]).includes(ql)?(CAT[todos[0].c]||CAT.otros)[1]:'“'+q.trim()+'”';
+   const fj=(qAll?cfg.fijos||[]:FX).some(f=>llano(f.n).includes(ql)||llano((CAT[f.c]||CAT.otros)[1]).includes(ql));
+   const det=!vis.length?`Nada en ${mesN(view)}. ${todos.length===1?'Hay 1':'Hay '+todos.length} en otros meses.`:[solo?plural(en.length,'ingreso','ingresos'):plural(g.length,'gasto','gastos')+(g.length>1?` · en promedio ${fmt(Math.round(gt/g.length))} cada vez`:''),!solo&&et?`Además, ${fmt(et)} en ingresos.`:''].filter(Boolean).join('. ');
+   sm.innerHTML=`<div class="top"><div><small>${esc(nom)}</small><b class="num">${esc((solo?'+':'')+fmt(solo?et:gt))}</b></div><div class="seg" role="group" aria-label="Dónde sumar"><button type="button" data-qa="" aria-pressed="${!qAll}">${isCur?'Este mes':esc(mesN(view)[0].toUpperCase()+mesN(view).slice(1))}</button><button type="button" data-qa="1" aria-pressed="${qAll}">Todo</button></div></div><p>${esc(det)}</p>${qAll?`<p>Desde ${esc(monthLabel(ymOf(todos.reduce((m,x)=>x.f<m?x.f:m,todos[0].f))).toLowerCase())}.</p>`:''}${fj?'<p>No cuenta tus gastos fijos.</p>':''}`}}
  {const sm=$('rgSum');sm.hidden=!rgOn;$('rgBtn').classList.toggle('on',rgOn);
   const fd=d=>{const[a,b,c]=d.split('-').map(Number);return c+' '+MES[b-1].toLowerCase()+(a!==+today().slice(0,4)?' '+a:'')};
   $('rgLbl').textContent=rgOn?(rgA&&rgA===rgB?fd(rgA):(rgA?fd(rgA):'Inicio')+' – '+(rgB?fd(rgB):'hoy')):'Filtrar por fechas';
   if(rgOn){const g=vis.filter(x=>x.t==='g'),gt=g.reduce((a,x)=>a+x.m,0),it=vis.filter(x=>x.t==='i').reduce((a,x)=>a+x.m,0);
    const d0=rgA||(vis.length?vis.map(x=>x.f).sort()[0]:today()),d1=rgB||today();const nd2=Math.max(1,Math.round((new Date(d1)-new Date(d0))/864e5)+1);
    const bc={};g.forEach(x=>{bc[x.c]=(bc[x.c]||0)+x.m});const t3=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,3);
-   sm.innerHTML=`<div class="top"><div><small>${rgA&&rgA===rgB?'Gastaste este día':'Gastaste en este rango'}</small><br><b>${esc(fmt(gt))}</b></div><small style="text-align:end">${plural(vis.length,'movimiento','movimientos')}<br>${plural(nd2,'día','días')}</small></div>
+   sm.innerHTML=`<div class="top"><div><small>${rgA&&rgA===rgB?'Gastaste este día':'Gastaste en este rango'}${ql?' en “'+esc(q.trim())+'”':''}</small><br><b>${esc(fmt(gt))}</b></div><small style="text-align:end">${plural(vis.length,'movimiento','movimientos')}<br>${plural(nd2,'día','días')}</small></div>
    <div class="kp"><div><span>Promedio por día</span><b>${esc(fmt(Math.round(gt/nd2)))}</b></div><div><span>Ingresos</span><b>${esc(fmt(it))}</b></div><div><span>Gasto mayor</span><b>${g.length?esc(fmt(Math.max(...g.map(x=>x.m)))):'—'}</b></div></div>
    ${t3.length?`<div class="tc3">${t3.map(([c,v])=>`<span>${esc((CAT[c]||CAT.otros)[1])} · ${esc(fmt(v))}</span>`).join('')}</div>`:''}
    <small style="display:block;margin-top:8px">No incluye gastos fijos ni ahorros, solo lo que anotaste.</small>`}}
  document.querySelectorAll('#ord button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===ord));
  const groups=[];vis.forEach(x=>{const g=groups.at(-1);if(g&&g.f===x.f)g.l.push(x);else groups.push({f:x.f,l:[x]})});
  const yest=dstr(new Date(Date.now()-864e5));
- const dayName=f=>{if(f===tdy)return'Hoy';if(f===yest)return'Ayer';const[a,b,c]=f.split('-').map(Number);const s=new Date(a,b-1,c).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'});return s[0].toUpperCase()+s.slice(1)};
-const row=(x,withDate)=>{const k=CAT[x.c]||CAT.otros;const sub=[withDate?(+x.f.slice(8))+' '+MES[+x.f.slice(5,7)-1].toLowerCase():'',x.n].filter(Boolean).join(' · ');
+ const dayName=f=>{if(f===tdy)return'Hoy';if(f===yest)return'Ayer';const[a,b,c]=f.split('-').map(Number);const s=new Date(a,b-1,c).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'});return s[0].toUpperCase()+s.slice(1)+(a!==+tdy.slice(0,4)&&(qAll||rgOn)?' '+a:'')};
+const row=(x,withDate)=>{const k=CAT[x.c]||CAT.otros;const sub=[withDate?(+x.f.slice(8))+' '+MES[+x.f.slice(5,7)-1].toLowerCase()+(x.f.slice(0,4)!==tdy.slice(0,4)&&(qAll||rgOn)?' '+x.f.slice(0,4):''):'',x.n].filter(Boolean).join(' · ');
   return `<button class="mv" data-id="${esc(x.id)}">${icon(x.c)}<span class="t"><b>${esc(k[1])}${x.fx?'<span class="tagfx">fijo</span>':''}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="amt${x.t==='i'?' in':''}">${x.t==='i'?'+':'−'}${esc(fmt(x.m))}</span></button>`};
  if(ord!=='f'&&vis.length){$('list').innerHTML=`<div class="dh"><span>${ord==='d'?'De mayor a menor':'De menor a mayor'}</span><span>${plural(vis.length,'movimiento','movimientos')}</span></div><div class="grp">${vis.map(x=>row(x,true)).join('')}</div>`;return}
  $('list').innerHTML=groups.length?groups.map(g=>{const tg=g.l.filter(x=>x.t==='g').reduce((a,x)=>a+x.m,0);
   return `<div class="dia"><div class="dh"><span>${esc(dayName(g.f))}</span><span>${tg?'−'+esc(fmt(tg)):''}</span></div><div class="grp">`+g.l.map(x=>{const k=CAT[x.c]||CAT.otros;
    return `<button class="mv" data-id="${esc(x.id)}">${icon(x.c)}<span class="t"><b>${esc(k[1])}${x.fx?'<span class="tagfx">fijo</span>':''}</b>${x.n?`<small>${esc(x.n)}</small>`:''}</span><span class="amt${x.t==='i'?' in':''}">${x.t==='i'?'+':'−'}${esc(fmt(x.m))}</span></button>`}).join('')+'</div></div>'}).join('')
-  :`<div class="card"><p class="empty">${ql?'Nada coincide con la búsqueda.':'Sin movimientos este mes. Toca “+ Gasto” para anotar el primero.'}</p></div>`;
+  :`<div class="card"><p class="empty">${ql?(todos.length&&ql.length>1?'Toca “Todo” para ver los de otros meses.':'Nada coincide con la búsqueda.'):'Sin movimientos este mes. Toca “Anotar” para poner el primero.'}</p></div>`;
 }
 
 /* ---------- registrar movimiento ---------- */
+// Pasar el dedo por las barras muestra cada día con su monto. Un toque lo deja un momento; al soltar después de deslizar, se quita.
+let barT=0;
+function barQuita(){clearTimeout(barT);$('ribbon').classList.remove('sc');$('ribbon').querySelector('.on')?.classList.remove('on');$('rTip').hidden=true}
+function barPon(x){const R=$('ribbon'),T=$('rTip'),r=R.getBoundingClientRect(),n=R.children.length;if(!n||!barD.max)return;clearTimeout(barT);
+ const i=Math.max(0,Math.min(barD.max-1,Math.floor((x-r.left)/r.width*n))),b=R.children[i],f=barD.ym+'-'+pad(i+1),[a,m,d]=f.split('-').map(Number),v=barD.per[i];
+ if(!b.classList.contains('on')){R.querySelector('.on')?.classList.remove('on');b.classList.add('on');T.innerHTML=`<small>${f===today()?'Hoy, '+DIAS[(new Date(a,m-1,d).getDay()+6)%7].toLowerCase():DIAS[(new Date(a,m-1,d).getDay()+6)%7]} ${d}</small><b>${v?esc(fmt(v)):'Sin gastos'}</b>`}
+ R.classList.add('sc');T.hidden=false;const c=b.getBoundingClientRect(),w=T.offsetWidth;T.style.left=Math.max(0,Math.min(r.width-w,c.left+c.width/2-r.left-w/2))+'px'}
+{const W=$('rbW');let id=null,x0=0,mv=false;
+ W.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;e.stopPropagation();id=e.pointerId;x0=e.clientX;mv=false;try{W.setPointerCapture(id)}catch(_){}barPon(e.clientX)});
+ W.addEventListener('pointermove',e=>{if(id===null?e.pointerType!=='mouse':e.pointerId!==id)return;if(Math.abs(e.clientX-x0)>5)mv=true;barPon(e.clientX)});
+ W.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;if(mv)barQuita();else barT=setTimeout(barQuita,2000)});
+ W.addEventListener('pointercancel',()=>{id=null;barQuita()});W.addEventListener('pointerleave',e=>{if(id===null&&e.pointerType==='mouse')barQuita()})}
 let edit=null,tipo='g';
 // Al anotar, el aviso dice lo que te interesa: cuánto te queda hoy.
 function avisoAnotado(o){const g=o.t==='g',tdy=today();if(!g)return'Ingreso anotado';
@@ -1427,6 +1459,7 @@ $('frm').addEventListener('submit',e=>{e.preventDefault();
 $('fDel').onclick=()=>{const o=edit;closeSheet($('dlg'));delMov(o.id);toast('Movimiento eliminado',()=>saveMov(o))};
 $('list').addEventListener('click',e=>{const b=e.target.closest('.mv');if(b&&movs.has(b.dataset.id))openMov(null,movs.get(b.dataset.id))});
 $('q').addEventListener('input',e=>{q=e.target.value;render()});
+$('qSum').addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(b){qAll=!!b.dataset.qa;render()}});
 $('ord').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;ord=b.dataset.o;try{localStorage.setItem('misgastos.ord',ord)}catch(e){}render()});
 
 /* ---------- presupuesto diario: modo ---------- */
