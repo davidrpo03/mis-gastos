@@ -612,6 +612,16 @@ button.gr:active,label.gr:active{background:#1c1f26}
 .wmv{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:0;border-top:1px solid var(--sep);background:transparent;color:var(--ink);font-size:15px;text-align:left;padding:6px 0}.wmv .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wmv b{font-weight:600;font-variant-numeric:tabular-nums}
 .smbox.rows{padding:4px 16px}.smbox.rows div{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;font-size:15px;border-top:1px solid var(--sep)}.smbox.rows div:first-child{border-top:0}.smbox.rows b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .smok{width:100%;margin-top:18px}.smx{width:100%;min-height:46px;border:0;background:transparent;color:#52a9ff;font-size:16px;margin-top:4px}
+
+/* ===== el fondo dice cómo vas ===== */
+@property --b1{syntax:'<color>';inherits:false;initial-value:#0a1a33}
+@property --b2{syntax:'<color>';inherits:false;initial-value:#050b16}
+.band{--b1:#0a1a33;--b2:#050b16;background:linear-gradient(180deg,var(--b1) 0%,var(--b2) 62%,#000 100%)!important;transition:--b1 .9s ease,--b2 .9s ease}
+.band[data-est=bien]{--b1:#0a3326;--b2:#051610}.band[data-est=ojo]{--b1:#3a260a;--b2:#191005}
+.ribbon i.z{background:rgb(255 255 255/.17)}.ribbon i.f{background:rgb(255 255 255/.08)}
+/* ===== íconos de la barra ===== */
+.tabs button svg{width:25px!important;height:25px!important}.tabs svg.l,.tabs [aria-current=page] svg.r{display:none}.tabs [aria-current=page] svg.l{display:block}
+@media(prefers-reduced-motion:reduce){.band{transition:none}}
 </style>
 </head>
 <body>
@@ -746,10 +756,10 @@ button.gr:active,label.gr:active{background:#1c1f26}
 </main>
 
 <nav class="tabs" id="tabs" aria-label="Secciones">
- <button data-t="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
- <button data-t="movs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Movimientos</span></button>
- <button data-t="ahorros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a7 6 0 0 1 13-2h2v4l-2 1v3h-3v-2H9v2H6v-3a6 6 0 0 1-1-3zM15 10h.01M10 6.5a3 3 0 0 1 4 0"/></svg><span>Ahorros</span></button>
- <button data-t="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Resumen</span></button>
+ <button data-t="inicio"><svg class="r" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg><svg class="l" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg><span>Inicio</span></button>
+ <button data-t="movs"><svg class="r" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M72,104a8,8,0,0,1,8-8h96a8,8,0,0,1,0,16H80A8,8,0,0,1,72,104Zm8,40h96a8,8,0,0,0,0-16H80a8,8,0,0,0,0,16ZM232,56V208a8,8,0,0,1-11.58,7.15L192,200.94l-28.42,14.21a8,8,0,0,1-7.16,0L128,200.94,99.58,215.15a8,8,0,0,1-7.16,0L64,200.94,35.58,215.15A8,8,0,0,1,24,208V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56Zm-16,0H40V195.06l20.42-10.22a8,8,0,0,1,7.16,0L96,199.06l28.42-14.22a8,8,0,0,1,7.16,0L160,199.06l28.42-14.22a8,8,0,0,1,7.16,0L216,195.06Z"/></svg><svg class="l" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V208a8,8,0,0,0,11.58,7.15L64,200.94l28.42,14.21a8,8,0,0,0,7.16,0L128,200.94l28.42,14.21a8,8,0,0,0,7.16,0L192,200.94l28.42,14.21A8,8,0,0,0,232,208V56A16,16,0,0,0,216,40ZM176,144H80a8,8,0,0,1,0-16h96a8,8,0,0,1,0,16Zm0-32H80a8,8,0,0,1,0-16h96a8,8,0,0,1,0,16Z"/></svg><span>Movimientos</span></button>
+ <button data-t="ahorros"><svg class="r" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M192,116a12,12,0,1,1-12-12A12,12,0,0,1,192,116ZM152,64H112a8,8,0,0,0,0,16h40a8,8,0,0,0,0-16Zm96,48v32a24,24,0,0,1-24,24h-2.36l-16.21,45.38A16,16,0,0,1,190.36,224H177.64a16,16,0,0,1-15.07-10.62L160.65,208h-57.3l-1.92,5.38A16,16,0,0,1,86.36,224H73.64a16,16,0,0,1-15.07-10.62L46,178.22a87.69,87.69,0,0,1-21.44-48.38A16,16,0,0,0,16,144a8,8,0,0,1-16,0,32,32,0,0,1,24.28-31A88.12,88.12,0,0,1,112,32H216a8,8,0,0,1,0,16H194.61a87.93,87.93,0,0,1,30.17,37c.43,1,.85,2,1.25,3A24,24,0,0,1,248,112Zm-16,0a8,8,0,0,0-8-8h-3.66a8,8,0,0,1-7.64-5.6A71.9,71.9,0,0,0,144,48H112A72,72,0,0,0,58.91,168.64a8,8,0,0,1,1.64,2.71L73.64,208H86.36l3.82-10.69A8,8,0,0,1,97.71,192h68.58a8,8,0,0,1,7.53,5.31L177.64,208h12.72l18.11-50.69A8,8,0,0,1,216,152h8a8,8,0,0,0,8-8Z"/></svg><svg class="l" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M226,88.08c-.4-1-.82-2-1.25-3a87.93,87.93,0,0,0-30.17-37H216a8,8,0,0,0,0-16H112a88.12,88.12,0,0,0-87.72,81A32,32,0,0,0,0,144a8,8,0,0,0,16,0,16,16,0,0,1,8.57-14.16A87.69,87.69,0,0,0,46,178.22l12.56,35.16A16,16,0,0,0,73.64,224H86.36a16,16,0,0,0,15.07-10.62l1.92-5.38h57.3l1.92,5.38A16,16,0,0,0,177.64,224h12.72a16,16,0,0,0,15.07-10.62L221.64,168H224a24,24,0,0,0,24-24V112A24,24,0,0,0,226,88.08ZM152,72H112a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Zm28,56a12,12,0,1,1,12-12A12,12,0,0,1,180,128Z"/></svg><span>Ahorros</span></button>
+ <button data-t="resumen"><svg class="r" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg><svg class="l" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16h8V136a8,8,0,0,1,8-8H72a8,8,0,0,1,8,8v64H96V88a8,8,0,0,1,8-8h32a8,8,0,0,1,8,8V200h16V40a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8V200h8A8,8,0,0,1,232,208Z"/></svg><span>Resumen</span></button>
 </nav>
 <button class="fab2" id="addG" disabled aria-label="Anotar gasto o ingreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Anotar</span></button>
 <div class="mini" id="mini" aria-hidden="true"><span id="miniM"></span><b id="miniV"></b></div>
@@ -1019,9 +1029,20 @@ function lsLoad(){const a=lsParse(LS),b=a.o?null:lsParse(LSC),o=a.o||b.o;
  else if(a.o){let c=null;try{c=localStorage.getItem(LSC)}catch(e){}if(c!==a.raw)try{localStorage.setItem(LSC,a.raw)}catch(e){}}
  let ch=false;for(const[k,x]of movs){if(x.c!=='transporte')continue;const n=(x.n||'').toLowerCase();const c=/gasolina|tanque/.test(n)?'gasolina':/bus|metro|transmilenio|mio|sitp|tranv/.test(n)?'bus':/didi|uber|taxi|cabify|indrive/.test(n)?'didi':null;if(c){movs.set(k,{...x,c});ch=true}}
  if(ch)lsSave()}
-async function saveMov(o){movs.set(o.id,o);render();
+// Al anotar, editar o borrar, el saldo cuenta hasta el nuevo valor y la barra de ese día crece o baja.
+let pinta=0,ult=null;
+const dispH=v=>esc(fmt(v)).replace('$','<i>$</i>');
+const altos=()=>[...$('ribbon').children].map(i=>i.style.getPropertyValue('--h'));
+const foto=()=>ult&&{...ult,h:altos()};
+function mover(a){const b=ult;if(RM||document.hidden||tab!=='inicio'||!a||!b||a.view!==b.view)return;
+ const tk=pinta,DUR=850,esp=document.querySelector('dialog[open]')?200:0,ini=performance.now()+esp,va=(x,y,k)=>k===1?y:x+(y-x)*k;
+ const pon=k=>{$('disp').innerHTML=dispH(va(a.disp,b.disp,k));if(a.hoy!==null&&b.hoy!==null)$('hoyN').textContent=fmt(va(a.hoy,b.hoy,k))};
+ altos().forEach((h,i)=>{if(a.h[i]&&a.h[i]!==h)$('ribbon').children[i].animate([{height:a.h[i]},{height:h}],{duration:DUR,delay:esp,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'})});
+ if(a.disp===b.disp&&a.hoy===b.hoy)return;
+ pon(0);requestAnimationFrame(function f(t){if(tk!==pinta)return;const x=Math.min(1,Math.max(0,(t-ini)/DUR));pon(1-(1-x)**4);if(x<1)requestAnimationFrame(f)})}
+async function saveMov(o){const a=foto();movs.set(o.id,o);render();mover(a);
  if(S.mode==='db'){try{await S.db.doc(S.base+'/lists/movs/'+o.id).set(o)}catch(e){toast('No se pudo guardar. Revisa tu conexión.')}}else lsSave()}
-async function delMov(id){movs.delete(id);render();
+async function delMov(id){const a=foto();movs.delete(id);render();mover(a);
  if(S.mode==='db'){try{await S.db.doc(S.base+'/lists/movs/'+id).delete()}catch(e){toast('No se pudo eliminar.')}}else lsSave()}
 async function saveCfg(){fmtC={};render();
  if(S.mode==='db'){try{await S.db.doc(S.base+'/config').set(JSON.parse(JSON.stringify(cfg)))}catch(e){toast('No se pudieron guardar los ajustes.')}}else lsSave()}
@@ -1150,7 +1171,7 @@ function render(){
  const todaySun=isCur&&isSun(y,m,dNow);
  const libre=disp;
 
- $('disp').innerHTML=esc(fmt(disp)).replace('$','<i>$</i>');$('disp').classList.toggle('neg',disp<0);
+ pinta++;ult={view,disp,hoy:null};$('disp').innerHTML=dispH(disp);$('disp').classList.toggle('neg',disp<0);
  $('fPres').textContent=fmt(pres);$('fGas').textContent=fmt(gas);$('fIngL').textContent=ahoTot?'Para ahorro':'Ingresos extra';$('fIng').textContent=fmt(ahoTot||ing);
  const pct=total>0?Math.min(100,gas/total*100):(gas>0?100:0);
  $('bar').style.width=pct+'%';
@@ -1167,6 +1188,7 @@ function render(){
  if(isCur&&total){const diff=gp-tp;vd.className='verd '+(diff>0?'hot':'ok');
   vd.textContent=Math.abs(diff)<1?'Vas justo al ritmo del mes.':diff>0?'Vas gastando más rápido de lo que pasa el mes.':'Buen ritmo: la plata te está rindiendo.'}
 
+ {const df=gp-tp,cierre=past&&(total||gas);document.querySelector('.band').dataset.est=!total?'':cierre?(disp<0?'ojo':'bien'):!isCur?'':disp<0||df>5?'ojo':df<-5?'bien':''}
  let msg;
  if(!total&&!gas)msg='Cuéntame con cuánta plata cuentas este mes para empezar.';
  else if(isCur)msg=libre>0?`${rem===1?'Queda 1 día':'Quedan '+remAll+' días'} de ${mesN(view)}.`:disp===0?'Ya usaste toda la plata del mes.':`Te pasaste por ${fmt(-disp)}. Toca frenar los gastos.`;
@@ -1194,6 +1216,7 @@ function render(){
   if(sd&&todaySun){lim=0}else{lim=Math.max(0,(libre+gHoy)/Math.max(rem,1))}
   const left=lim-gHoy;hoyRes={left,total,dom:sd&&todaySun};
   $('hoyN').textContent=total?fmt(Math.max(0,left)):'—';
+  if(total)ult.hoy=Math.max(0,left);
   $('hoyN').style.color=left<0&&total?'var(--red)':'';$('hoyTxt').textContent=total?(left<0?`Hoy te pasaste por ${fmt(-left)}`:sd&&todaySun?'Hoy es domingo: día sin gastos':lim<=0?'Ya no te queda plata este mes':`Llevas ${fmt(gHoy)} de ${fmt(lim)}`):'Pon la plata del mes para calcularlo';
   const hp=lim>0?Math.min(100,gHoy/lim*100):(gHoy?100:0);
   $('hoyBar').style.width=hp+'%';$('hoyBar').classList.toggle('hot',gHoy>lim)}
