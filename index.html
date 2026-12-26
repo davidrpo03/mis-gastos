@@ -542,6 +542,8 @@ section{margin-top:34px!important}
 .ahc .ac .num{color:var(--ink)!important;font-weight:600!important}.ahc .hd small{font-size:13px}
 .seg3 button{font-size:13px!important}
 .big.neg i{color:inherit}
+main>.alerts:empty{margin:0}#dailyS{margin-top:6px!important}.sum{margin-top:30px!important}#dailyS[hidden]+.sum{margin-top:0!important}
+#toast{bottom:calc(152px + env(safe-area-inset-bottom))!important}
 </style>
 </head>
 <body>
@@ -569,6 +571,19 @@ section{margin-top:34px!important}
 
 <main class="wrap">
  <div class="alerts" id="alerts" data-tab="inicio"></div>
+ <section id="dailyS" data-tab="inicio">
+  <h2 id="hoyH">Hoy puedes gastar</h2>
+  <div class="card hoy2"><div id="hoyS"><div class="num" id="hoyN">—</div><div class="tbar"><span id="hoyBar" style="width:0"></span></div><small id="hoyTxt"></small></div>
+  <div class="daily">
+   <button class="dc" id="dAll" aria-pressed="true"><span class="tag">En uso</span>
+    <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Contando domingos</span>
+    <span class="num" id="dAllV">—</span><span class="d" id="dAllD"></span></button>
+   <button class="dc" id="dNoSun" aria-pressed="false"><span class="tag">En uso</span>
+    <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 14l6 4M15 14l-6 4"/></svg>Sin contar domingos</span>
+    <span class="num" id="dNoSunV">—</span><span class="d" id="dNoSunD"></span></button>
+  </div></div>
+ </section>
+
  <div class="sum" data-tab="inicio">
   <div class="rt"><div><b id="pG">—</b><span id="pGs">de tu plata gastada</span></div><div><b id="pT">—</b><span id="pTs"></span></div></div>
   <div class="rbar"><span id="bar"></span><i id="tbar2"></i></div>
@@ -586,19 +601,6 @@ section{margin-top:34px!important}
    <p>Escribe la plata que tienes para gastar este mes. Con eso calculo cuánto te queda y cuánto puedes gastar cada día.</p>
    <div class="row"><input id="sIn" inputmode="decimal" placeholder="Ej. 2.500.000" aria-label="Plata del mes"><button class="btn acc" id="sOk">Guardar</button></div>
   </div>
- </section>
-
- <section id="dailyS" data-tab="inicio">
-  <h2 id="hoyH">Hoy puedes gastar</h2>
-  <div class="card hoy2"><div id="hoyS"><div class="num" id="hoyN">—</div><div class="tbar"><span id="hoyBar" style="width:0"></span></div><small id="hoyTxt"></small></div>
-  <div class="daily">
-   <button class="dc" id="dAll" aria-pressed="true"><span class="tag">En uso</span>
-    <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Contando domingos</span>
-    <span class="num" id="dAllV">—</span><span class="d" id="dAllD"></span></button>
-   <button class="dc" id="dNoSun" aria-pressed="false"><span class="tag">En uso</span>
-    <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 14l6 4M15 14l-6 4"/></svg>Sin contar domingos</span>
-    <span class="num" id="dNoSunV">—</span><span class="d" id="dNoSunD"></span></button>
-  </div></div>
  </section>
 
  <section id="fijosS" data-tab="ahorros">
@@ -884,7 +886,7 @@ const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dstr(new Date());
 const ymOf=s=>s.slice(0,7);
 
-let rgA='',rgB='';let ord='f';try{ord=localStorage.getItem('misgastos.ord')||'f'}catch(e){}
+let hoyRes=null;let rgA='',rgB='';let ord='f';try{ord=localStorage.getItem('misgastos.ord')||'f'}catch(e){}
 let movs=new Map(),cfg={cur:'COP',base:0,pres:{},sd:false},ready=false,view=ymOf(today()),q='';
 let fmtC={};
 const fmt=v=>{const c=cfg.cur||'COP';fmtC[c]??=new Intl.NumberFormat(LOC[c]||'es',{style:'currency',currency:c,maximumFractionDigits:DEC0.has(c)?0:2,minimumFractionDigits:0});return fmtC[c].format(v)};
@@ -1059,7 +1061,7 @@ function render(){
  if(isCur){
   let lim;
   if(sd&&todaySun){lim=0}else{lim=Math.max(0,(libre+gHoy)/Math.max(rem,1))}
-  const left=lim-gHoy;
+  const left=lim-gHoy;hoyRes={left,total,dom:sd&&todaySun};
   $('hoyN').textContent=total?fmt(Math.max(0,left)):'—';
   $('hoyN').style.color=left<0&&total?'var(--red)':'';$('hoyTxt').textContent=total?(left<0?`Hoy te pasaste por ${fmt(-left)}`:sd&&todaySun?'Hoy es domingo: día sin gastos':lim<=0?'Ya no te queda plata este mes':`Llevas ${fmt(gHoy)} de ${fmt(lim)}`):'Pon la plata del mes para calcularlo';
   const hp=lim>0?Math.min(100,gHoy/lim*100):(gHoy?100:0);
@@ -1206,6 +1208,12 @@ const row=(x,withDate)=>{const k=CAT[x.c]||CAT.otros;const sub=[withDate?(+x.f.s
 
 /* ---------- registrar movimiento ---------- */
 let edit=null,tipo='g';
+// Al anotar, el aviso dice lo que te interesa: cuánto te queda hoy.
+function avisoAnotado(o){const g=o.t==='g',tdy=today();if(!g)return'Ingreso anotado';
+ if(ymOf(o.f)!==ymOf(tdy))return'Gasto anotado en '+mesN(ymOf(o.f));
+ if(o.f!==tdy)return'Gasto anotado el '+(+o.f.slice(8))+' de '+mesN(ymOf(o.f));
+ if(!hoyRes||!hoyRes.total||hoyRes.dom)return'Gasto anotado';
+ return hoyRes.left>=0?`Anotado. Hoy te quedan ${fmt(hoyRes.left)}`:`Anotado. Hoy te pasaste por ${fmt(-hoyRes.left)}`}
 function setTipo(t,keep){tipo=t;$('tG').setAttribute('aria-pressed',t==='g');$('tI').setAttribute('aria-pressed',t==='i');
  syncCats();const list=t==='g'?gastoCats():INGRESO.slice();
  if(keep&&!list.some(c=>c[0]===keep)&&CAT[keep])list.push(CAT[keep]);
@@ -1229,7 +1237,7 @@ $('frm').addEventListener('submit',e=>{e.preventDefault();
  const wasEdit=!!edit;closeSheet($('dlg'));saveMov(o);
  if((rgA&&f<rgA)||(rgB&&f>rgB)){rgClear();render()}
  if(ymOf(f)!==view){goMonth(ymOf(f));render()}
- toast(wasEdit?'Cambios guardados':(tipo==='g'?'Gasto anotado':'Ingreso anotado'))});
+ toast(wasEdit?'Cambios guardados':avisoAnotado(o))});
 $('fDel').onclick=()=>{const o=edit;closeSheet($('dlg'));delMov(o.id);toast('Movimiento eliminado',()=>saveMov(o))};
 $('list').addEventListener('click',e=>{const b=e.target.closest('.mv');if(b&&movs.has(b.dataset.id))openMov(null,movs.get(b.dataset.id))});
 $('q').addEventListener('input',e=>{q=e.target.value;render()});
@@ -1454,7 +1462,7 @@ $('prev').onclick=()=>{goMonth(shiftYm(view,-1));render();swap(-1)};
 $('next').onclick=()=>{goMonth(shiftYm(view,1));render();swap(1)};
 let tT,undoFn;
 function toast(t,undo,label){if(saveFail){$('toast').hidden=true;return}
- $('tMsg').textContent=t;undoFn=undo;$('tUndo').textContent=label||'Deshacer';$('tUndo').hidden=!undo;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,undo?6000:2500)}
+ $('tMsg').textContent=t;undoFn=undo;$('tUndo').textContent=label||'Deshacer';$('tUndo').hidden=!undo;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,undo?6000:3200)}
 $('seBk').onclick=()=>saveBackup();$('seRe').onclick=()=>{if(lsSave())toast('Ya quedó guardado')};
 $('tUndo').onclick=()=>{$('toast').hidden=true;undoFn&&undoFn()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
