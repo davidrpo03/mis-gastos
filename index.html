@@ -598,6 +598,20 @@ button.gr:active,label.gr:active{background:#1c1f26}
 .gchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:-4px}.gchips button{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:#1d2027;color:var(--ink);font-size:14px}
 .sug{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#141b26;border-radius:14px;padding:10px 10px 10px 14px;font-size:14px;min-height:52px}.sug button{border:0;border-radius:999px;min-height:38px;padding:0 16px;background:#0a84ff;color:#fff;font-weight:600;font-size:14px}.sug.ok{background:#10201a;color:#9fd9bc}
 #ahSugG:not(:empty){margin-bottom:14px}
+
+/* ===== tu semana ===== */
+.semb{display:flex;align-items:center;gap:10px;width:100%;color:var(--ink);text-align:left;font-size:16px;min-height:68px;padding:12px 14px 12px 18px!important}.semb .t{flex:1}.semb b{display:block;font-weight:600}.semb small{color:var(--mute);font-size:13px}.semb .v{font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}.semb svg{width:18px;height:18px;color:var(--mute)}.semb:active{opacity:.7}
+.smh{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}.smh h2{margin:0!important;text-align:center;font-size:24px!important}.smh button{width:44px;height:44px;border:0;background:transparent;color:#52a9ff;display:grid;place-items:center}.smh button:disabled{opacity:.25}.smh svg{width:22px;height:22px}
+#smF{gap:0!important}.smr,.smc{margin:0;text-align:center;color:var(--mute);font-size:15px}.smv{text-align:center;font-size:44px;font-weight:600;letter-spacing:-.04em!important;line-height:1.1;margin:16px 0 4px}.smc.ok{color:#9fd9bc}.smc.w{color:#f5a524}
+.smbox{background:#15171c;border-radius:18px;padding:16px;margin-top:18px}.smbox+.smbox{margin-top:12px}
+.wch{display:grid;grid-template-columns:repeat(7,1fr);height:152px;margin:0 -4px}.wch button{border:0;background:transparent;padding:0 4px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;height:100%;color:var(--mute);min-width:0}
+.wch i{display:block;width:100%;max-width:38px;border-radius:6px 6px 3px 3px;background:#0a84ff;flex:none;max-height:calc(100% - 26px)}.wch .o i{background:#f5a524}.wch .z i{background:#2a2e36;height:4px!important;border-radius:2px}.wch .fu{opacity:.4}
+.wch small{font-size:13px;line-height:18px;min-width:22px;border-radius:7px}.wch.sel button:not([aria-pressed=true]) i{opacity:.4}.wch [aria-pressed=true] small{background:#fff;color:#0b0d11;font-weight:600}
+.smk{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:13px;color:var(--mute)}.smk[hidden]{display:none}.smk i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:#f5a524}
+.wdh{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:14px 0 8px}.wdh b{font-weight:600;font-variant-numeric:tabular-nums}
+.wmv{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:0;border-top:1px solid var(--sep);background:transparent;color:var(--ink);font-size:15px;text-align:left;padding:6px 0}.wmv .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wmv b{font-weight:600;font-variant-numeric:tabular-nums}
+.smbox.rows{padding:4px 16px}.smbox.rows div{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;font-size:15px;border-top:1px solid var(--sep)}.smbox.rows div:first-child{border-top:0}.smbox.rows b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.smok{width:100%;margin-top:18px}.smx{width:100%;min-height:46px;border:0;background:transparent;color:#52a9ff;font-size:16px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -688,6 +702,10 @@ button.gr:active,label.gr:active{background:#1c1f26}
  <section data-tab="inicio">
   <h2>En qué se va la plata</h2>
   <div class="card" id="cats"></div>
+ </section>
+
+ <section id="semS" data-tab="resumen" hidden>
+  <button type="button" class="card semb" id="semB"><span class="t"><b>Esta semana</b><small id="semR"></small></span><span class="v" id="semV"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
  </section>
 
  <section id="anioS" data-tab="resumen">
@@ -795,6 +813,20 @@ button.gr:active,label.gr:active{background:#1c1f26}
    <div class="usos" id="uList"></div>
   </div>
   <div class="acts"><button type="button" class="btn del" id="ahDel" hidden>Eliminar</button><span class="sp"></span><button type="button" class="btn ghost" id="ahX">Cancelar</button><button class="btn acc">Guardar</button></div>
+ </form>
+</dialog>
+
+<dialog id="semD" aria-labelledby="smT">
+ <form id="smF" novalidate>
+  <div class="grab"></div>
+  <div class="smh"><button type="button" id="smP" aria-label="Semana anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="smT" tabindex="-1" autofocus>Tu semana</h2><button type="button" id="smN" aria-label="Semana siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <p class="smr" id="smR"></p>
+  <div class="num smv" id="smV"></div>
+  <p class="smc" id="smC"></p>
+  <div class="smbox"><div class="wch" id="smG"></div><p class="smk" id="smK"></p><div class="cdl" id="smL" hidden></div></div>
+  <div class="smbox rows" id="smI"></div>
+  <button class="btn acc smok" id="smOk">Listo</button>
+  <button type="button" class="smx" id="smX">Ahora no</button>
  </form>
 </dialog>
 
@@ -1040,6 +1072,24 @@ async function saveBackup(){const t=JSON.stringify({v:1,cfg,movs:Object.fromEntr
  const f=new File([t],name,{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});bkSet({last:Date.now(),snooze:0});drawBk();toast('Respaldo guardado');render();return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);bkSet({last:Date.now(),snooze:0});drawBk();toast('Respaldo descargado');render()}
+// La semana va de lunes a domingo.
+const masDias=(f,k)=>{const[a,b,c]=f.split('-').map(Number);return dstr(new Date(a,b-1,c+k))};
+const lunesDe=f=>{const[a,b,c]=f.split('-').map(Number);return masDias(f,-((new Date(a,b-1,c).getDay()+6)%7))};
+const metaDia=ym=>{const[y,m]=ym.split('-').map(Number),nd=new Date(y,m,0).getDate(),st=stats(ym);let n=nd;if(cfg.sd)for(let d=1;d<=nd;d++)if(isSun(y,m,d))n--;return Math.max(0,st.tot-fijosOf(ym).reduce((a,f)=>a+f.m,0)-st.aho)/n};
+const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const rangoSem=l=>{const f=masDias(l,6),a=mesN(ymOf(l)),b=mesN(ymOf(f));return`Del ${+l.slice(8)}${a===b?'':' de '+a} al ${+f.slice(8)} de ${b}`};
+function semana(l){const G=[...movs.values()].filter(x=>x.t==='g'&&x.f&&!x.fx),tdy=today(),enCurso=l===lunesDe(tdy),hoy=enCurso?[0,1,2,3,4,5,6].find(i=>masDias(l,i)===tdy):6;
+ const suma=(de,n)=>{const al=masDias(de,n-1);return G.reduce((t,x)=>x.f>=de&&x.f<=al?t+x.m:t,0)};
+ const it=G.filter(x=>x.f>=l&&x.f<=masDias(l,6)),primero=G.reduce((m,x)=>!m||x.f<m?x.f:m,''),dias=DIAS.map((n,i)=>{const f=masDias(l,i),v=suma(f,1),mt=metaDia(ymOf(f));return{f,n,v,pasa:mt>0&&v>mt,fut:enCurso&&i>hoy}});
+ // Si la semana va a la mitad, se compara con los mismos días de la anterior. Sin una semana anterior completa no se compara.
+ const hasta=Math.max(hoy,...dias.map((d,i)=>d.v?i:0))+1,ant=masDias(l,-7),hayAnt=!!primero&&primero<=ant,byC={};it.forEach(x=>{byC[x.c]=(byC[x.c]||0)+x.m});
+ return{l,enCurso,parcial:hasta<7,dias,it,tot:it.reduce((t,x)=>t+x.m,0),prev:hayAnt?suma(ant,hasta):null,primero,top:Object.entries(byC).sort((a,b)=>b[1]-a[1])[0],caro:dias.reduce((a,d)=>d.v>(a?a.v:0)?d:a,null),
+  sin:dias.filter(d=>!d.v&&d.f<tdy&&d.f>=primero).length}}
+function difSem(w){if(w.prev===null)return null;const d=w.tot-w.prev,cual=w.enCurso?'la semana pasada':'la semana anterior',cola=w.parcial?' a esta altura':'';return{d,t:d===0?`Igual que ${cual}${cola}`:`${fmt(Math.abs(d))} ${d<0?'menos':'más'} que ${cual}${cola}`}}
+// El domingo se avisa la semana que termina; el lunes, si no la viste.
+function semPend(){const dw=new Date().getDay();if(dw>1)return null;const l=dw===0?lunesDe(today()):masDias(today(),-7);let v='';try{v=localStorage.getItem('misgastos.semana')||''}catch(e){}if(v>=l)return null;const w=semana(l);return w.tot?w:null}
+const semVista=l=>{try{if((localStorage.getItem('misgastos.semana')||'')<l)localStorage.setItem('misgastos.semana',l)}catch(e){}};
+const tocaBk=()=>{const b=bkGet();return!(b.last&&dstr(new Date(b.last))===today())&&(new Date().getDay()===0||!b.last||Date.now()-b.last>=7*864e5)};
 function drawAlerts(){const out=[];const tdy=today();
  if(loadNote)out.push(`<div class="alert"><span class="ic">${svgOf(ICU.aviso)}</span><div class="t"><b>${loadNote==='copia'?'Recuperamos tus datos':'No pudimos leer tus datos'}</b><small>${loadNote==='copia'?'El archivo principal estaba dañado y usamos la copia de emergencia. Revisa que tu último gasto esté.':'Carga tu último respaldo en Ajustes, con “Cargar respaldo desde archivo”.'}</small></div></div>`);
  for(const a of metasVis()){if(!a.vence)continue;const d=daysTo(a.vence);if(d<0||d>30)continue;
@@ -1047,13 +1097,16 @@ function drawAlerts(){const out=[];const tdy=today();
   out.push(`<div class="alert${okp?' ok':''}">${icon('ahorro')}<div class="t"><b>${esc(a.n)} ${d===0?'vence hoy':d===1?'vence mañana':'vence en '+d+' días'} (${esc(fdate(a.vence))})</b><small>${need?(okp?`Ya tienes la plata completa: ${esc(fmt(ac))} de ${esc(fmt(need))} ✓`:`Llevas ${esc(fmt(ac))} de ${esc(fmt(need))}. Te faltan ${esc(fmt(need-ac))}.`):`Llevas ${esc(fmt(ac))} ahorrado para esto.`}</small></div></div>`)}
  const bk=bkGet(),has=movs.size>0||(cfg.metas||[]).length||(cfg.fijos||[]).length,age=bk.last?Math.floor((Date.now()-bk.last)/864e5):null;
  const sun=new Date().getDay()===0,doneToday=bk.last&&dstr(new Date(bk.last))===today();
- if(has&&!doneToday&&(sun||age===null||age>=7)&&!(bk.snooze&&Date.now()<bk.snooze))
+ const sw=semPend();
+ if(sw){const df=difSem(sw);out.push(`<div class="alert ok"><span class="ic">${svgOf(ICU.cierre)}</span><div class="t"><b>${sun?'Esta semana':'La semana pasada'} gastaste ${esc(fmt(sw.tot))}</b><small>${esc(df?df.t:rangoSem(sw.l))}.${tocaBk()?' Míralo y de paso guarda tu respaldo.':''}</small><div class="ac"><button id="aSe">Ver mi semana</button><button class="l" id="aSx">Ahora no</button></div></div></div>`)}
+ else if(has&&!doneToday&&(sun||age===null||age>=7)&&!(bk.snooze&&Date.now()<bk.snooze))
   out.push(`<div class="alert"><span class="ic">${svgOf(ICU.respaldo)}</span><div class="t"><b>${sun?'Es domingo: guarda tu respaldo':age===null?'Aún no has guardado un respaldo':'Hace '+age+' días no guardas un respaldo'}</b><small>Toca el botón y envíatelo por WhatsApp. Así no pierdes nada si cambias de celular.${bk.last?' Último: '+esc(fdate(dstr(new Date(bk.last))))+'.':''}</small><div class="ac"><button id="aBk">Guardar respaldo</button><button class="l" id="aSn">Mañana</button></div></div></div>`);
  {const d=new Date().getDate(),pym=shiftYm(ymOf(today()),-1),st=stats(pym);let seen='';try{seen=localStorage.getItem('misgastos.cierre')||''}catch(e){}
   if(d<=7&&(st.tot||st.gas)&&seen!==pym){const sv=st.tot-st.gas;out.unshift(`<div class="alert ${sv>=0?'ok':''}"><span class="ic">${svgOf(ICU.cierre)}</span><div class="t"><b>Así cerraste ${mesN(pym)}</b><small>${sv>=0?'Te sobraron '+esc(fmt(sv)):'Te pasaste por '+esc(fmt(-sv))} de ${esc(fmt(st.tot))}.</small><div class="ac"><button id="aCi">Ver resumen</button><button class="l" id="aCx">Cerrar</button></div></div></div>`)}}
  $('alerts').innerHTML=out.join('');
  {const b=$('aCi'),x=$('aCx'),pym=shiftYm(ymOf(today()),-1);const mark=()=>{try{localStorage.setItem('misgastos.cierre',pym)}catch(e){}};
   if(b)b.onclick=()=>{mark();goMonth(pym);setTab('resumen',true);render()};if(x)x.onclick=()=>{mark();render()}}
+ {const b=$('aSe'),x=$('aSx');if(b)b.onclick=()=>openSem(sw.l);if(x)x.onclick=()=>{semVista(sw.l);const t=new Date();t.setHours(24,0,0,0);bkSet({snooze:t.getTime()});render()}}
  const b1=$('aBk');if(b1)b1.onclick=saveBackup;const b2=$('aSn');if(b2)b2.onclick=()=>{const t=new Date();t.setHours(24,0,0,0);bkSet({snooze:t.getTime()});render()}}
 function catsOf(ym,upto){const o={};for(const x of movs.values()){if(!x.f||!x.f.startsWith(ym)||x.fx||x.t!=='g'||+x.f.slice(8)>upto)continue;o[x.c]=(o[x.c]||0)+x.m}
  for(const f of fijosOf(ym))o[f.c]=(o[f.c]||0)+f.m;return o}
@@ -1178,6 +1231,7 @@ function render(){
   ${a.meta?`<div class="meter"><span style="width:${Math.min(100,Math.max(0,ac)/a.meta*100)}%"></span></div>`:''}</button>`}).join('');
 
  drawAlerts();
+ {const w=semana(lunesDe(tdy));$('semS').hidden=!w.primero;$('semR').textContent=rangoSem(w.l);$('semV').textContent=fmt(w.tot)}
 
  /* préstamos */
  {const L=(cfg.prestamos||[]).slice().sort((a,b)=>b.f.localeCompare(a.f));
@@ -1378,6 +1432,28 @@ function openCat(c){const k=CAT[c]||CAT.otros;
   .concat(it.map(x=>{const[a,b,d]=x.f.split('-').map(Number);return `<button type="button" class="cdr" data-mv="${esc(x.id)}"><span class="dd"><b>${d}</b>${DOW[new Date(a,b-1,d).getDay()]}</span><span class="tx"><b>${esc(x.n||k[1])}</b><small>${esc(d+' '+MES[b-1].toLowerCase())}</small></span><span class="am">${esc(fmt(x.m))}</span></button>`}));
  $('cdL').innerHTML=rows.join('')||'<p class="empty">Sin gastos en esta categoría.</p>';
  $('cdLeg').hidden=!it.length;openSheet($('catD'))}
+let smL='',smSel='';
+function filaMov(x){const k=CAT[x.c]||CAT.otros;return`<button type="button" class="wmv" data-mv="${esc(x.id)}">${icon(x.c)}<span class="tx">${esc(x.n||k[1])}</span><b>${esc(fmt(x.m))}</b></button>`}
+function drawSem(){const w=semana(smL),mx=Math.max(1,...w.dias.map(d=>d.v)),df=difSem(w);
+ $('smR').textContent=rangoSem(w.l);$('smV').textContent=fmt(w.tot);
+ $('smC').textContent=!w.tot?'Sin gastos anotados':df?df.t:'gastado en la semana';$('smC').className='smc'+(df&&w.tot?df.d<0?' ok':df.d>0?' w':'':'');
+ $('smP').disabled=!(w.primero&&w.primero<w.l);$('smN').disabled=w.enCurso;
+ $('smG').classList.toggle('sel',!!smSel);
+ $('smG').innerHTML=w.dias.map((d,i)=>`<button type="button" class="${d.pasa?'o':d.v?'u':'z'}${d.fut?' fu':''}" data-sd="${d.f}" aria-pressed="${d.f===smSel}"${d.v?'':' disabled'} aria-label="${d.n} ${+d.f.slice(8)}: ${esc(fmt(d.v))}"><i style="height:${d.v?Math.max(6,d.v/mx*100):3}%"></i><small>${'LMMJVSD'[i]}</small></button>`).join('');
+ $('smK').hidden=!w.tot||!!smSel;$('smK').innerHTML=(w.dias.some(d=>d.pasa)?'<span><i></i>Pasaste tu meta diaria</span>':'')+'<span>Toca un día para ver sus gastos</span>';
+ const ds=w.dias.find(d=>d.f===smSel);$('smL').hidden=!ds;
+ $('smL').innerHTML=ds?`<div class="wdh"><b>${ds.n}, ${+ds.f.slice(8)} de ${mesN(ymOf(ds.f))}</b><b>${esc(fmt(ds.v))}</b></div>`+w.it.filter(x=>x.f===smSel).sort((a,b)=>b.m-a.m).map(filaMov).join(''):'';
+ const rows=[];if(w.caro)rows.push(['Día más caro',`${w.caro.n} · ${fmt(w.caro.v)}`]);if(w.top)rows.push(['Donde más gastaste',`${(CAT[w.top[0]]||CAT.otros)[1]} · ${fmt(w.top[1])}`]);rows.push(['Días sin gastar',String(w.sin)]);
+ $('smI').innerHTML=rows.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+ const bk=tocaBk();$('smOk').textContent=bk?'Guardar respaldo y cerrar':'Listo';$('smX').hidden=!bk}
+function openSem(l){if(semPend()?.l===l)semVista(l);smL=l;smSel='';drawSem();openSheet($('semD'))}
+$('semB').onclick=()=>openSem(lunesDe(today()));
+$('smP').onclick=()=>{smL=masDias(smL,-7);smSel='';drawSem()};$('smN').onclick=()=>{smL=masDias(smL,7);smSel='';drawSem()};
+$('smG').addEventListener('click',e=>{const b=e.target.closest('[data-sd]');if(!b)return;smSel=smSel===b.dataset.sd?'':b.dataset.sd;drawSem()});
+$('smL').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b||!movs.has(b.dataset.mv))return;const o=movs.get(b.dataset.mv);$('semD').close();openMov(null,o)});
+$('smX').onclick=()=>closeSheet($('semD'));
+$('smF').addEventListener('submit',async e=>{e.preventDefault();if(!tocaBk()){closeSheet($('semD'));return}const a=bkGet().last;await saveBackup();if(bkGet().last!==a)closeSheet($('semD'))});
+$('semD').addEventListener('close',()=>render());
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)openCat(b.dataset.cat)});
 $('cdX').onclick=()=>closeSheet($('catD'));
 $('cdL').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b||!movs.has(b.dataset.mv))return;const o=movs.get(b.dataset.mv);
