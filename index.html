@@ -671,6 +671,7 @@ button.gr:active,label.gr:active{background:#1c1f26}
 #crvT{bottom:calc(100% - 26px);text-align:start;font-size:13px}#crvT span{color:#5b616c;line-height:1.45}#crvT span b{display:inline;font-size:14px;color:#0b0d11;margin-inline-start:auto;padding-inline-start:8px}
 
 /* ===== abono extra ===== */
+.abu[hidden]{display:none!important}.abu span{min-width:0}.abu small{display:block;font-size:13px;color:var(--mute)}.abu b{font-weight:600;font-size:15px}.abu button{min-height:44px!important;flex:none;background:rgb(255 255 255/.1)!important;color:#7ab8ff!important}
 #abC[hidden],#abO[hidden]{display:none!important}
 .gabo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:14px 0 6px;padding:8px 18px;border:1px solid rgb(59 147 247/.35);border-radius:999px;background:rgb(10 132 255/.14);color:#fff;text-align:left;transition:transform 160ms var(--ease-out)}
 .gabo:active{transform:scale(.98)}.gabo b:only-child{margin:auto}.gabo b{font-size:16px;font-weight:600;white-space:nowrap}.gabo small{font-size:13px;color:#a9c9f5;text-align:right}
@@ -858,6 +859,7 @@ button.gr:active,label.gr:active{background:#1c1f26}
  <form id="abF" novalidate>
   <div class="grab"></div>
   <h2 id="abT" tabindex="-1" autofocus></h2>
+  <div class="sug abu" id="abU" hidden><span><small>Último cambio</small><b id="abUt"></b></span><button type="button" id="abUb">Deshacer</button></div>
   <div id="abC"><label class="fl">Cuánto quieres abonar<input id="abM" inputmode="decimal" placeholder="$ 0" autocomplete="off"></label>
   <p class="legend" id="abS" style="margin:10px 0"></p>
   <div id="abL"></div></div>
@@ -1707,7 +1709,18 @@ $('ahSugG').addEventListener('click',e=>{const j=e.target.closest('[data-gj]'),n
  if(j){const sg=grupoSugerido();if(!sg)return;const old=cfg.metas.slice();cfg.metas=old.map(a=>sg.ids.includes(a.id)?{...a,g:sg.w}:a);saveCfg();toast(`Quedaron juntos en ${sg.w}`,()=>{cfg.metas=old;saveCfg()})}
  if(n){try{const L=JSON.parse(localStorage.getItem('misgastos.nogrupo')||'[]');localStorage.setItem('misgastos.nogrupo',JSON.stringify([...L,n.dataset.gn]))}catch(x){}render()}});
 // Abono extra a un grupo: se reparte solo, cada parte se puede cambiar y la cuota baja desde el mes siguiente.
-{let gk='',L=[],toc=new Set();const delG=k=>metasVis().filter(a=>a.g&&llano(a.g)===k).sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9')||a.n.localeCompare(b.n));
+{let gk='',L=[],toc=new Set();
+ // El último cambio (abonar o quitar) queda guardado aparte, para poder deshacerlo después desde la ventana.
+ const LSU='misgastos.abult',uLee=()=>{try{return JSON.parse(localStorage.getItem(LSU))}catch(e){return null}},uPon=u=>{try{u?localStorage.setItem(LSU,JSON.stringify(u)):localStorage.removeItem(LSU)}catch(e){}};
+ const uSirve=u=>u&&u.k===gk&&(u.q?!cfg.metas.some(a=>(a.abonos||[]).some(b=>b.id===u.id))&&u.L.some(x=>cfg.metas.some(a=>a.id===x.id&&!a.borrado)):cfg.metas.some(a=>(a.abonos||[]).some(b=>b.id===u.id)));
+ const cambia=(nu,id,q,msg)=>{const old=cfg.metas.slice(),pu=uLee(),D=old.map((a,i)=>[a,nu[i]]).filter(([a,b])=>a!==b&&JSON.stringify(a)!==JSON.stringify(b)),ab=D.map(([a,b])=>((q?a:b).abonos||[]).find(x=>x.id===id)).filter(Boolean);
+  cfg.metas=nu;uPon({k:gk,id,q:q?1:0,f:today(),m:ab.reduce((t,x)=>t+x.m,0),L:D.map(([a,b])=>({id:a.id,antes:a,luego:JSON.stringify(b)}))});closeSheet($('abD'));saveCfg();toast(msg,()=>{cfg.metas=old;uPon(pu);saveCfg()})};
+ // Si nada ha cambiado desde entonces y es el mismo mes, vuelve exactamente como estaba. Si no, quita o repone el abono y recalcula.
+ const deshace=()=>{const u=uLee();if(!uSirve(u))return;const old=cfg.metas.slice(),X=new Map(u.L.map(x=>[x.id,x])),igual=ymOf(u.f)===ymOf(today())&&u.L.every(x=>{const a=old.find(a=>a.id===x.id);return a&&JSON.stringify(a)===x.luego});
+  cfg.metas=old.map(a=>{const x=X.get(a.id);if(!x)return a;if(igual)return x.antes;if(!u.q)return sinAbono(a,u.id);const b=(x.antes.abonos||[]).find(b=>b.id===u.id);if(!b||a.borrado)return a;const c=conAbono(a,b.m,b.id,b.r);c.abonos.at(-1).f=b.f;return c});
+  uPon(null);closeSheet($('abD'));saveCfg();toast(u.q?`Volvió el abono de ${fmt(u.m)}`:`Se quitó el abono de ${fmt(u.m)}`,()=>{cfg.metas=old;uPon(u);saveCfg()})};
+ $('abUb').onclick=deshace;
+const delG=k=>metasVis().filter(a=>a.g&&llano(a.g)===k).sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9')||a.n.localeCompare(b.n));
  const inp=a=>$('abL').querySelector(`[data-ab="${CSS.escape(a.id)}"]`),val=()=>L.map(a=>parse(inp(a).value));
  const pinta=()=>{const t=parse($('abM').value),P=val(),sum=P.reduce((a,b)=>a+b,0),max=L.reduce((x,a)=>x+porReunir(a),0),Q=L.map((a,i)=>cuotaTras(a,P[i])),cur=ymOf(today());
   L.forEach((a,i)=>{const q=Q[i],f=porReunir(a);inp(a).closest('.abi').querySelector('small').innerHTML=P[i]>=f?'Queda completo':P[i]>0&&q.m!==q.de?`De ${esc(fmt(q.de))} a <b>${esc(fmt(q.m))}</b> al mes`:`Le faltan ${esc(fmt(f))}`});
@@ -1719,7 +1732,7 @@ $('ahSugG').addEventListener('click',e=>{const j=e.target.closest('[data-gj]'),n
   $('abHL').innerHTML=H.map(x=>`<div class="uso"><span>${esc(fdate(x.f))}</span><b>${esc(fmt(x.m))}</b><button type="button" data-aq="${esc(x.id)}" aria-label="Quitar el abono del ${esc(fdate(x.f))}">×</button></div>`).join('')};
  var openAb=k=>{gk=k;toc=new Set();const G=delG(k);L=G.filter(recibeAbono);if(!G.length)return;$('abT').textContent=(L.length?'Abonar a ':'Abonos de ')+G[0].g;$('abC').hidden=$('abO').hidden=!L.length;$('abX').textContent=L.length?'Cancelar':'Cerrar';$('abM').value='';
   $('abL').innerHTML=L.map(a=>`<label class="abi"><span>${esc(sinGrupo(a.n,a.g))}<small></small></span><input data-ab="${esc(a.id)}" inputmode="decimal" placeholder="$ 0" autocomplete="off" aria-label="Parte para ${esc(a.n)}"></label>`).join('');
-  L.forEach(a=>liveFmt(inp(a)));$('abD2').checked=false;hechos();if(L.length)pinta();else $('abR').hidden=$('abW').hidden=true;$('abE').textContent='';openSheet($('abD'))};
+  L.forEach(a=>liveFmt(inp(a)));$('abD2').checked=false;hechos();{const u=uLee(),si=uSirve(u);$('abU').hidden=!si;if(si)$('abUt').textContent=`${u.q?'Quitaste':'Abonaste'} ${fmt(u.m)} · ${fdate(u.f).replace(' '+today().slice(0,4),'')}`}if(L.length)pinta();else $('abR').hidden=$('abW').hidden=true;$('abE').textContent='';openSheet($('abD'))};
  liveFmt($('abM'));$('abM').addEventListener('input',auto);
  $('abL').addEventListener('input',e=>{const i=e.target.dataset.ab;if(!i)return;toc.add(i);if(!parse($('abM').value)||toc.size===L.length)$('abM').value=mval(val().reduce((a,b)=>a+b,0));pinta()});
  $('abD2').addEventListener('change',pinta);$('abX').onclick=()=>closeSheet($('abD'));
@@ -1727,9 +1740,9 @@ $('ahSugG').addEventListener('click',e=>{const j=e.target.closest('[data-gj]'),n
   if(!(sum>0)){$('abE').textContent='Escribe cuánto quieres abonar.';return}
   if(x>=0){$('abE').textContent=`A ${sinGrupo(L[x].n,L[x].g)} solo le faltan ${fmt(porReunir(L[x]))}.`;return}
   if(sum>t){$('abE').textContent=`Repartiste ${fmt(sum)}, más que los ${fmt(t)} del abono.`;return}
-  const old=cfg.metas.slice(),id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);cfg.metas=old.map(a=>{const i=L.findIndex(y=>y.id===a.id);return i>=0&&P[i]>0?conAbono(a,P[i],id,$('abD2').checked):a});
-  closeSheet($('abD'));saveCfg();toast(`Abonaste ${fmt(sum)} a ${L[0].g}`,()=>{cfg.metas=old;saveCfg()})});
- $('abHL').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(!b)return;const old=cfg.metas.slice();cfg.metas=old.map(a=>sinAbono(a,b.dataset.aq));closeSheet($('abD'));saveCfg();toast('Abono quitado',()=>{cfg.metas=old;saveCfg()})})}
+  const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  cambia(cfg.metas.map(a=>{const i=L.findIndex(y=>y.id===a.id);return i>=0&&P[i]>0?conAbono(a,P[i],id,$('abD2').checked):a}),id,false,`Abonaste ${fmt(sum)} a ${L[0].g}`)});
+ $('abHL').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(!b)return;cambia(cfg.metas.map(a=>sinAbono(a,b.dataset.aq)),b.dataset.aq,true,'Abono quitado')})}
 $('ahX').onclick=()=>closeSheet($('ahD'));
 /* ---------- foto del grupo ---------- */
 // Guarda la foto y comprueba que los datos siguen cabiendo. Si no, la quita.
