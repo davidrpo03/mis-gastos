@@ -771,6 +771,16 @@ form>.acts .btn.del{background:rgb(255 91 91/.14)!important;color:#ff8f87}
 input[aria-invalid=true]:focus,input[aria-invalid=true]:focus-visible{outline:0!important;border-color:#ff8078!important;box-shadow:0 0 0 1px #ff8078!important}.fmw #fM[aria-invalid=true]{box-shadow:none!important}
 #abC .err:not(:empty){margin:8px 0 0!important}.fl>.err:not(:empty){margin:0!important}
 .gui{display:none;grid-area:2/1;align-self:center;padding-left:13px;font-style:normal;font-size:16px;color:var(--mute);pointer-events:none;position:relative}.fl.vac .gui{display:block}.fl.vac input{grid-area:2/1}.fl.vac input:not(:focus)::-webkit-datetime-edit{opacity:0}.fl.vac:focus-within .gui{display:none}
+/* ===== botones: uno principal, y cada uno con su papel ===== */
+.btn.acc,.fab2{background:linear-gradient(180deg,#2c74dc,#0a57c4)!important}.btn.acc::after,.fab2::after{opacity:.35}
+.btn,.rgb,.smx,.alert .ac button,.sug button{min-height:48px!important}.sug button{white-space:nowrap}.gchips button{min-height:44px!important}
+.btn,form>.acts .btn,form>.acts:has(.del:not([hidden])) .btn{padding-inline:24px}.fab2{padding:0 24px 0 20px!important}.rgb,.alert .ac button,.sug button{padding-inline:20px!important}.rgq button{padding-inline:16px!important}
+form>.acts .btn.ghost{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;color:#d5dbe5!important}form>.acts .btn.ghost::after,.alert .ac button::after{display:none}
+#abOk,#abAll,#uOk,#ncOk,.alert .ac button:not(.l),.sug button{background:rgb(59 147 247/.17)!important;box-shadow:inset 0 0 0 1px rgb(96 165 250/.3)!important;color:#9ccaff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#abOk::after,#abAll::after,#uOk::after,#ncOk::after{display:none}
+.alert .ac button.l{background:transparent!important;box-shadow:none!important;color:#d5dbe5!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.alert .ac button{font-size:15px}
+.btn,.rgb,.rgq button,.alert .ac button,.sug button,.gabo{transition:transform .16s var(--ease-out),filter .16s,opacity .2s!important}:is(.btn,.fab2,.rgb,.rgq button,.alert .ac button,.sug button,.gabo):active{transform:scale(.96)!important;filter:brightness(.82)}
+.btn:disabled{background:#2a2f39!important;color:#8a92a0!important;box-shadow:none!important}.fab2:focus-visible,.btn:focus-visible{outline:3px solid #8fc2ff;outline-offset:3px}
+@media(max-width:359px){.btn,form>.acts .btn,form>.acts:has(.del:not([hidden])) .btn{padding-inline:14px}form>.acts .btn{font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -979,7 +989,7 @@ input[aria-invalid=true]:focus,input[aria-invalid=true]:focus-visible{outline:0!
    <label class="fl"><span class="lo">Grupo<i>Opcional</i></span><input id="ahG" maxlength="20" autocomplete="off" placeholder="Ej. Moto"></label>
   </div>
   <div class="gchips" id="ahGs" hidden></div>
-  <div class="sug" id="ahSug" hidden><span id="ahSugT"></span><button type="button" id="ahSugB">Usar</button></div>
+  <div class="sug" id="ahSug" hidden><span id="ahSugT"></span><button type="button" id="ahSugB">Usar monto</button></div>
   <p class="legend" id="ahEff" style="margin:0"></p>
   <p class="err" id="ahErr" role="alert"></p>
   <div id="ahUse" class="fl" hidden>Usaste parte de este ahorro
