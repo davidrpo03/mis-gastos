@@ -669,6 +669,15 @@ button.gr:active,label.gr:active{background:#1c1f26}
 .cw{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin-top:8px;cursor:crosshair}.cw svg{display:block;width:100%;height:auto;overflow:visible}
 .cw path{fill:none;stroke-linejoin:round;stroke-linecap:round}.cw path.a{stroke:#3b93f7;stroke-width:2.4}.cw path.b{stroke:#8b93a1;stroke-width:2}.cw path.g{stroke:rgb(255 255 255/.35);stroke-width:1}.cw path[fill]{fill:url(#crvF)}.cw circle{stroke:var(--card);stroke-width:2}.cw .pa{fill:#3b93f7}.cw .pb{fill:#8b93a1}.cw text{fill:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}.cw [hidden]{display:none}
 #crvT{bottom:calc(100% - 26px);text-align:start;font-size:13px}#crvT span{color:#5b616c;line-height:1.45}#crvT span b{display:inline;font-size:14px;color:#0b0d11;margin-inline-start:auto;padding-inline-start:8px}
+
+/* ===== abono extra ===== */
+#abC[hidden],#abO[hidden]{display:none!important}
+.gabo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:14px 0 6px;padding:8px 18px;border:1px solid rgb(59 147 247/.35);border-radius:999px;background:rgb(10 132 255/.14);color:#fff;text-align:left;transition:transform 160ms var(--ease-out)}
+.gabo:active{transform:scale(.98)}.gabo b:only-child{margin:auto}.gabo b{font-size:16px;font-weight:600;white-space:nowrap}.gabo small{font-size:13px;color:#a9c9f5;text-align:right}
+.abi{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--sep);font-size:16px;font-weight:500}.abi:first-child{border-top:0}
+.abi small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--mute)}.abi small b{color:#fff;font-weight:600}.abi input{text-align:right;min-height:44px;width:100%}
+.abr{background:#141b26;border-radius:16px;padding:4px 16px;font-size:15px}.abr div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:6px 0}.abr div+div{border-top:1px solid var(--sep)}
+.abr b{font-size:17px;font-weight:600;white-space:nowrap}.abr div>:last-child{text-align:right;flex:none}.abr small{display:block;font-size:13px;color:var(--mute);white-space:nowrap}#abM{color:#fff;font-size:22px;font-weight:600;min-height:54px}.abr .neg{color:var(--red)}
 </style>
 </head>
 <body>
@@ -845,6 +854,19 @@ button.gr:active,label.gr:active{background:#1c1f26}
  </form>
 </dialog>
 
+<dialog id="abD" aria-labelledby="abT">
+ <form id="abF" novalidate>
+  <div class="grab"></div>
+  <h2 id="abT" tabindex="-1" autofocus></h2>
+  <div id="abC"><label class="fl">Cuánto quieres abonar<input id="abM" inputmode="decimal" placeholder="$ 0" autocomplete="off"></label>
+  <p class="legend" id="abS" style="margin:10px 0"></p>
+  <div id="abL"></div></div>
+  <div class="abr" id="abR" aria-live="polite" hidden></div>
+  <p class="err" id="abE" role="alert"></p>
+  <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="abX">Cancelar</button><button class="btn acc" id="abO">Abonar</button></div>
+  <div class="fl" id="abH" hidden>Abonos que has hecho<div class="usos" id="abHL"></div></div>
+ </form>
+</dialog>
 <dialog id="ahD" aria-labelledby="ahT">
  <form id="ahF" novalidate>
   <div class="grab"></div>
@@ -1132,6 +1154,8 @@ function enable(){$('addG').disabled=false}
 const effYm=()=>{const c=ymOf(today());return view>c?view:c};
 const atYm=(x,ym)=>{const p=(x.hist||[]).find(h=>ym<=h.h);return p?{...x,m:p.m,...(p.c?{c:p.c}:{})}:x};
 function changeFrom(old,nu,eff){const prev=shiftYm(eff,-1),o={...nu};delete o.hist;
+ // Si el monto de ese mes no cambió, se respeta lo que ya estaba programado para después (por ejemplo, la cuota que bajó un abono).
+ {const v=atYm(old,eff);if(v.m===nu.m&&v.c===nu.c){o.m=old.m;if(old.c)o.c=old.c;if(old.hist)o.hist=old.hist;return o}}
  if(old.desde&&old.desde>prev)return o;
  const was=atYm(old,prev),hist=(old.hist||[]).filter(h=>h.h<prev);
  if(was.m!==nu.m||was.c!==nu.c)hist.push({h:prev,m:was.m,...(was.c?{c:was.c}:{})});
@@ -1140,12 +1164,30 @@ const fijosOf=ym=>(cfg.fijos||[]).filter(f=>(!f.desde||f.desde<=ym)&&(!f.hasta||
 const metasOf=ym=>(cfg.metas||[]).filter(a=>a.desde<=ym&&(!a.hasta||ym<=a.hasta)&&(!a.borrado||ym<a.borrado)).map(a=>atYm(a,ym));
 const metasVis=()=>(cfg.metas||[]).filter(a=>!a.borrado||a.borrado>effYm());
 const effTxt=x=>{const e=effYm();return x&&(!x.desde||x.desde<e)?`Si cambias el monto o lo eliminas, cuenta desde ${monthLabel(e).toLowerCase()}. Los meses anteriores quedan igual.`:''};
-function acum(a){const cur=ymOf(today());let n=0,tot=0,ym=a.desde;while(ym<=cur&&(!a.hasta||ym<=a.hasta)&&n<600){n++;tot+=atYm(a,ym).m;ym=shiftYm(ym,1)}return tot-(a.usos||[]).reduce((s,u)=>s+u.m,0)}
+// Abonos extra: plata aparte de la cuota. Salen de la plata del mes en que se hacen.
+const abonado=(a,ym)=>(a.abonos||[]).reduce((t,x)=>!ym||x.f.startsWith(ym)?t+x.m:t,0);
+const abonosMes=ym=>(cfg.metas||[]).reduce((t,a)=>a.borrado&&ym>=a.borrado?t:t+abonado(a,ym),0);
+function acum(a){const cur=ymOf(today());let n=0,tot=0,ym=a.desde;while(ym<=cur&&(!a.hasta||ym<=a.hasta)&&n<600){n++;tot+=atYm(a,ym).m;ym=shiftYm(ym,1)}return tot+abonado(a)-(a.usos||[]).reduce((s,u)=>s+u.m,0)}
 const sumaAportes=(a,de,al)=>{let t=0,n=0;for(let ym=a.desde>de?a.desde:de;ym<=al&&(!a.hasta||ym<=a.hasta)&&n<600;ym=shiftYm(ym,1),n++)t+=atYm(a,ym).m;return t};
 // ¿Alcanza para el vencimiento? Lo que falta contando los aportes que quedan (0 si vas al día, null si no aplica).
 function faltaPara(a){if(!a.vence||!a.meta||daysTo(a.vence)<0)return null;return Math.max(0,a.meta-acum(a)-sumaAportes(a,shiftYm(ymOf(today()),1),ymOf(a.vence)))}
 // Cuánto apartar al mes para juntar la meta antes de la fecha.
 function cuotaPara({meta,desde,fin,ya,ini}){if(!(meta>0)||!fin||!desde)return 0;const de=ini&&ini>desde?ini:desde;let n=0;for(let ym=de;ym<=fin&&n<600;ym=shiftYm(ym,1))n++;if(!n||meta<=ya)return 0;const c=(meta-ya)/n;return DEC0.has(cfg.cur)?Math.ceil(c/50)*50:Math.ceil(c*100)/100}
+// Último mes en que se aparta: el vencimiento, el mes final o, si no hay ninguno, cuando la cuota completa la meta.
+const finDe=a=>{const L=[a.vence&&ymOf(a.vence),a.hasta].filter(Boolean).sort();return L[0]||(a.meta>0&&a.m>0?shiftYm(a.desde,Math.ceil(a.meta/a.m)-1):'')};
+// Lo que le falta por reunir. Cuenta lo aportado, no el saldo: usar la plata no agranda la meta.
+const porReunir=a=>a.meta>0?Math.max(0,a.meta-sumaAportes(a,a.desde,ymOf(today()))-abonado(a)):0;
+const recibeAbono=a=>porReunir(a)>0&&finDe(a)>=ymOf(today());
+// Desde el mes siguiente, la cuota justa para lo que falta después de sumar x. sube: también puede aumentar (al quitar un abono).
+function cuotaTras(a,x,sube){const s=[shiftYm(ymOf(today()),1),a.desde].sort()[1],fin=finDe(a),hoy=atYm(a,s).m,falta=Math.max(0,porReunir(a)-x);if(!fin||s>fin)return{s,m:hoy,de:hoy,fin};
+ const plan=sumaAportes(a,s,fin),c=falta?cuotaPara({meta:falta,desde:s,fin,ya:0}):0;return{s,de:hoy,fin,m:falta<plan||sube?(falta<plan&&!sube?Math.min(hoy||c,c):c):hoy}}
+function conAbono(a,x,id){const q=cuotaTras(a,x),ab={id,f:today(),m:x};let b={...a};if(q.m!==q.de){ab.an={m:a.m,...(a.hist?{hist:a.hist}:{})};ab.d=q.m;b=changeFrom(a,{...a,m:q.m},q.s)}b.abonos=[...(a.abonos||[]),ab];return b}
+function sinAbono(a,id){const ab=(a.abonos||[]).find(x=>x.id===id);if(!ab)return a;const ult=a.abonos.at(-1)===ab;let b={...a,abonos:a.abonos.filter(x=>x!==ab)};if(!b.abonos.length)delete b.abonos;
+ if(!ab.an)return b;if(ult&&a.m===ab.d&&ymOf(ab.f)===ymOf(today())){b.m=ab.an.m;delete b.hist;if(ab.an.hist)b.hist=ab.an.hist;return b}
+ const q=cuotaTras(b,0,true);return q.m===q.de?b:changeFrom(b,{...b,m:q.m},q.s)}
+// Reparte según lo que le falta a cada uno, en miles cerrados.
+function repartir(total,F){const u=DEC0.has(cfg.cur)?1000:1,sum=F.reduce((a,b)=>a+b,0);if(!sum||!(total>0))return F.map(()=>0);const t=Math.min(total,sum),o=F.map(f=>Math.min(f,Math.floor(t*f/sum/u)*u));let q=t-o.reduce((a,b)=>a+b,0);
+ for(const i of F.map((f,i)=>i).sort((a,b)=>F[b]-o[b]-(F[a]-o[a]))){if(q<=0)break;const x=Math.min(q,F[i]-o[i]);o[i]+=x;q-=x}return o.map(x=>Math.round(x*100)/100)}
 const llano=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const sinGrupo=(n,g)=>{const w=n.trim().split(/\s+/),G=llano(g);while(w.length>1&&(llano(w.at(-1))===G||/^(de|del|la|el|mi)$/i.test(w.at(-1))))w.pop();return w.join(' ')};
 const GNO=new Set(['ahorro','ahorros','para','mensual','plata','pago','pagos','compra','meta','fondo','seguro','mantenimiento']);
@@ -1156,7 +1198,7 @@ function grupoSugerido(){let no=[];try{no=JSON.parse(localStorage.getItem('misga
 function stats(ym){const it=[...movs.values()].filter(x=>x.f&&x.f.startsWith(ym)&&!x.fx);
  const fx=fijosOf(ym).reduce((a,f)=>a+f.m,0);
  const gas=it.filter(x=>x.t==='g').reduce((a,x)=>a+x.m,0)+fx,ing=it.filter(x=>x.t==='i').reduce((a,x)=>a+x.m,0);
- return{tot:presOf(ym)+ing,gas,aho:metasOf(ym).reduce((a,x)=>a+x.m,0)}}
+ return{tot:presOf(ym)+ing,gas,aho:metasOf(ym).reduce((a,x)=>a+x.m,0)+abonosMes(ym)}}
 const fdate=d=>{const[a,b,c]=d.split('-').map(Number);return c+' '+MES[b-1].toLowerCase()+' '+a};
 const daysTo=d=>{const[a,b,c]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(a,b-1,c)-t)/864e5)};
 const BK='misgastos.bk';const bkGet=()=>{try{return JSON.parse(localStorage.getItem(BK)||'{}')}catch(e){return{}}};const bkSet=o=>{try{localStorage.setItem(BK,JSON.stringify({...bkGet(),...o}))}catch(e){}};
@@ -1231,7 +1273,7 @@ function render(){
  const gasDia=items.filter(x=>x.t==='g');
  const gas=gasDia.reduce((a,x)=>a+x.m,0)+fxTot;
  const ing=items.filter(x=>x.t==='i').reduce((a,x)=>a+x.m,0);
- const AH=metasOf(view),ahoTot=AH.reduce((a,x)=>a+x.m,0);
+ const AH=metasOf(view),ahoTot=AH.reduce((a,x)=>a+x.m,0)+abonosMes(view);
  const pres=presOf(view),total=pres+ing,disp=total-gas-ahoTot;
  const[y,m]=view.split('-').map(Number),nd=new Date(y,m,0).getDate();
  const isCur=view===curYm,past=view<curYm,dNow=isCur?new Date().getDate():past?nd:0;
@@ -1320,10 +1362,10 @@ function render(){
  const grupo=L=>{const ord=L.slice().sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9')||a.n.localeCompare(b.n)),A=ord.filter(a=>a.meta>0),ani=A.length>0&&A.length<=ACOL.length,metaT=ani&&L.every(a=>a.meta>0||!(acum(a)>0))?A.reduce((t,a)=>t+a.meta,0):0;
   const g=L[0].g,tot=L.reduce((t,a)=>t+Math.max(0,acum(a)),0),ids=new Set(L.map(a=>a.id)),en=ym=>metasOf(ym).filter(a=>ids.has(a.id)).reduce((t,a)=>t+a.m,0),ya=en(view),con=L.filter(a=>atYm(a,effYm()).m>0||acum(a)>0);
   const prox=L.filter(a=>a.desde>view&&a.m>0).map(a=>a.desde).sort()[0],fal=L.map(faltaPara).filter(x=>x!=null),f=fal.reduce((t,x)=>t+x,0),des=L.filter(a=>a.vence&&daysTo(a.vence)>=0&&!con.includes(a)).length;
-  const fk=llano(g),fo=FO.get(fk),tit=`<span class="t"><b>${esc(g)}</b><small>${ya?`Apartas ${esc(fmt(ya))} al mes`:prox?`Desde ${esc(monthLabel(prox).toLowerCase())} apartas ${esc(fmt(en(prox)))} al mes`:'Sin aportes este mes'}</small></span>`;
+  const fk=llano(g),fo=FO.get(fk),tit=`<span class="t"><b>${esc(g)}</b><small>${ya&&L.some(a=>abonado(a,view))&&en(shiftYm(view,1))!==ya?`Desde ${esc(monthLabel(shiftYm(view,1)).toLowerCase())} apartas ${esc(fmt(en(shiftYm(view,1))))} al mes`:ya?`Apartas ${esc(fmt(ya))} al mes`:prox?`Desde ${esc(monthLabel(prox).toLowerCase())} apartas ${esc(fmt(en(prox)))} al mes`:'Sin aportes este mes'}</small></span>`;
   return `<div class="card gcard${fo?' cf':''}">${fo?`<button type="button" class="gfo" data-fk="${esc(fk)}" data-fn="${esc(g)}" aria-label="Foto de ${esc(g)}. Toca para acomodarla, cambiarla o quitarla">${tit}</button>`:`<div class="hd">${icon('ahorro')}${tit}</div>`}
   <div class="gtop">${ani?anillos(A):''}<div><div class="num">${esc(fmt(tot))}</div>${metaT?`<small class="de">de ${esc(fmt(metaT))}</small>`:''}<small class="est${f>0?' w':''}">${f>0?`A este paso te faltarían ${esc(fmt(f))} para los vencimientos`:!L.some(a=>a.desde<=curYm&&con.includes(a))?(fal.length?'Con ese plan pagas todo a tiempo':'Todavía no empieza'):`${con.length===1?'Ahorrado':`Ahorrado entre los ${con.length}`}${des?`. Falta cubrir ${plural(des,'vencimiento','vencimientos')}`:fal.length?'. Vas al día':''}`}</small>
-  </div></div>${ord.map(a=>fila(a,g,ani?ACOL[A.indexOf(a)]||'#3a3f49':'')).join('')}<div class="gpie"><button type="button" class="gadd" data-ga="${esc(g)}">+ Agregar a ${esc(g)}</button>${fo?'':`<button type="button" class="gadd" data-fk="${esc(fk)}" data-fn="${esc(g)}"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></svg>Poner foto</button>`}</div></div>`};
+  </div></div>${L.some(a=>recibeAbono(a)||abonado(a))?`<button type="button" class="gabo" data-gx="${esc(fk)}">${L.some(recibeAbono)?'<b>Abonar más</b><small>Se reparte y te baja la cuota</small>':'<b>Ver abonos</b>'}</button>`:''}${ord.map(a=>fila(a,g,ani?ACOL[A.indexOf(a)]||'#3a3f49':'')).join('')}<div class="gpie"><button type="button" class="gadd" data-ga="${esc(g)}">+ Agregar a ${esc(g)}</button>${fo?'':`<button type="button" class="gadd" data-fk="${esc(fk)}" data-fn="${esc(g)}"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></svg>Poner foto</button>`}</div></div>`};
  $('ahList').innerHTML=[...gr.values()].map(grupo).join('')+solos.map(a=>{const ac=acum(a),started=a.desde<=curYm,m=atYm(a,view).m;
   const rng=`${m>0?esc(fmt(m))+' al mes · ':''}${started?'desde':'empieza en'} ${esc(monthLabel(a.desde).toLowerCase())}${a.hasta?' hasta '+esc(monthLabel(a.hasta).toLowerCase()):''}${a.vence?' · vence '+esc(fdate(a.vence)):''}`;
   return `<button class="ahc" data-ah="${esc(a.id)}"><div class="hd">${icon('ahorro')}<span class="t"><b>${esc(a.n)}</b><small>${rng}</small></span></div>
@@ -1644,12 +1686,12 @@ let ahEdit=null;
 const mval=v=>v?(DEC0.has(cfg.cur)?v.toLocaleString(LOC[cfg.cur]):String(v)):'';
 function drawUsos(){const u=(ahEdit?.usos||[]);$('uList').innerHTML=u.map((x,i)=>`<div class="uso"><span>${esc(x.f.slice(8)+'/'+x.f.slice(5,7)+'/'+x.f.slice(0,4))} · ${esc(x.n||'Uso')}</span><b>−${esc(fmt(x.m))}</b><button type="button" data-ui="${i}" aria-label="Quitar">×</button></div>`).join('')}
 function drawSug(){const e=effYm(),meta=parse($('ahMeta').value),m=parse($('ahM').value),ve=$('ahVe').value,fin=ve?ymOf(ve):$('ahHa').value,desde=$('ahDe').value;
- const ya=ahEdit?sumaAportes(ahEdit,ahEdit.desde,shiftYm(e,-1))-(ahEdit.usos||[]).reduce((t,u)=>t+u.m,0):0,c=/^\d{4}-\d{2}$/.test(desde)?cuotaPara({meta,desde,fin,ya:Math.max(0,ya),ini:ahEdit?e:null}):0;
+ const ya=ahEdit?sumaAportes(ahEdit,ahEdit.desde,shiftYm(e,-1))-(ahEdit.usos||[]).reduce((t,u)=>t+u.m,0)+abonado(ahEdit):0,c=/^\d{4}-\d{2}$/.test(desde)?cuotaPara({meta,desde,fin,ya:Math.max(0,ya),ini:ahEdit?e:null}):0;
  $('ahSug').hidden=!c;if(!c)return;const ok=m>=c;$('ahSug').classList.toggle('ok',ok);$('ahSugB').hidden=ok;$('ahSugB').dataset.c=c;
  $('ahSugT').textContent=ok?'Con lo que apartas llegas a tiempo.':`Para juntar ${fmt(meta)} a tiempo, aparta ${fmt(c)} al mes.`}
 function drawGs(){const v=llano($('ahG').value.trim()),L=[...new Map(metasVis().filter(a=>a.g).map(a=>[llano(a.g),a.g])).values()].filter(g=>llano(g)!==v);$('ahGs').hidden=!L.length;$('ahGs').innerHTML=L.map(g=>`<button type="button" data-g="${esc(g)}">${esc(g)}</button>`).join('')}
 function openAh(a,g){ahEdit=a?{...a,usos:(a.usos||[]).slice()}:null;$('ahT').textContent=a?a.n:'Nuevo ahorro';
- $('ahN').value=a?.n||'';$('ahM').value=mval(a?atYm(a,effYm()).m:0);$('ahEff').textContent=effTxt(a);$('ahMeta').value=mval(a?.meta);$('ahDe').value=a?.desde||view;$('ahHa').value=a?.hasta||'';$('ahVe').value=a?.vence||'';$('ahG').value=a?.g||g||'';drawGs();drawSug();
+ $('ahN').value=a?.n||'';$('ahM').value=mval(a?atYm(a,effYm()).m:0);$('ahEff').textContent=[a&&abonado(a)?`Incluye ${fmt(abonado(a))} de abonos extra.`:'',a?(()=>{const e=effYm(),s=shiftYm(e,1),h=atYm(a,e).m,d=atYm(a,s).m;return a.desde<=e&&d!==h&&(!a.hasta||s<=a.hasta)?`Desde ${monthLabel(s).toLowerCase()} apartas ${fmt(d)} al mes.`:''})():'',effTxt(a)].filter(Boolean).join(' ');$('ahMeta').value=mval(a?.meta);$('ahDe').value=a?.desde||view;$('ahHa').value=a?.hasta||'';$('ahVe').value=a?.vence||'';$('ahG').value=a?.g||g||'';drawGs();drawSug();
  $('ahErr').textContent='';$('ahDel').hidden=!a;$('ahUse').hidden=!a;$('uM').value='';$('uN').value='';drawUsos();openSheet($('ahD'))}
 liveFmt($('ahM'));liveFmt($('ahMeta'));liveFmt($('uM'));
 $('ahAdd').onclick=()=>openAh();
@@ -1659,6 +1701,30 @@ $('ahGs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b
 $('ahSugG').addEventListener('click',e=>{const j=e.target.closest('[data-gj]'),n=e.target.closest('[data-gn]');
  if(j){const sg=grupoSugerido();if(!sg)return;const old=cfg.metas.slice();cfg.metas=old.map(a=>sg.ids.includes(a.id)?{...a,g:sg.w}:a);saveCfg();toast(`Quedaron juntos en ${sg.w}`,()=>{cfg.metas=old;saveCfg()})}
  if(n){try{const L=JSON.parse(localStorage.getItem('misgastos.nogrupo')||'[]');localStorage.setItem('misgastos.nogrupo',JSON.stringify([...L,n.dataset.gn]))}catch(x){}render()}});
+// Abono extra a un grupo: se reparte solo, cada parte se puede cambiar y la cuota baja desde el mes siguiente.
+{let gk='',L=[],toc=new Set();const delG=k=>metasVis().filter(a=>a.g&&llano(a.g)===k).sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9')||a.n.localeCompare(b.n));
+ const inp=a=>$('abL').querySelector(`[data-ab="${CSS.escape(a.id)}"]`),val=()=>L.map(a=>parse(inp(a).value));
+ const pinta=()=>{const t=parse($('abM').value),P=val(),sum=P.reduce((a,b)=>a+b,0),max=L.reduce((x,a)=>x+porReunir(a),0),Q=L.map((a,i)=>cuotaTras(a,P[i])),cur=ymOf(today());
+  L.forEach((a,i)=>{const q=Q[i],f=porReunir(a);inp(a).closest('.abi').querySelector('small').innerHTML=P[i]>=f?'Queda completo':P[i]>0&&q.m!==q.de?`De ${esc(fmt(q.de))} a <b>${esc(fmt(q.m))}</b> al mes`:`Le faltan ${esc(fmt(f))}`});
+  const s=[shiftYm(cur,1),...Q.map(q=>q.s)].sort()[Q.every(q=>q.s>shiftYm(cur,1))?1:0],G=delG(gk),en=o=>G.reduce((x,a)=>{const i=L.indexOf(a);return a.desde<=s&&(!a.hasta||s<=a.hasta)?x+(o&&i>=0&&s<=Q[i].fin?Q[i].m:atYm(a,s).m):x},0),st=stats(cur),q=st.tot-st.gas-st.aho-sum;
+  $('abS').textContent=t>max?`Con ${fmt(max)} ya queda todo completo. Te sobran ${fmt(t-max)}.`:t&&sum!==t?(sum>t?`Te pasas por ${fmt(sum-t)}.`:`Quedan ${fmt(t-sum)} sin repartir.`):'Se reparte según lo que le falta a cada uno. Puedes cambiar cada parte.';
+  $('abR').hidden=!sum;$('abR').innerHTML=`<div><span>Desde ${esc(monthLabel(s).toLowerCase())} apartas</span><span><b>${esc(fmt(en(1)))}</b><small>antes ${esc(fmt(en(0)))}</small></span></div><div><span>Te quedan en ${esc(mesN(cur))}</span><b class="${q<0?'neg':''}">${q<0?'−':''}${esc(fmt(Math.abs(q)))}</b></div>`;$('abE').textContent=''};
+ const auto=()=>{const t=parse($('abM').value),fijo=L.reduce((x,a)=>toc.has(a.id)?x+parse(inp(a).value):x,0),lib=L.filter(a=>!toc.has(a.id));repartir(Math.max(0,t-fijo),lib.map(porReunir)).forEach((v,i)=>{inp(lib[i]).value=mval(v)});pinta()};
+ const hechos=()=>{const M=new Map();delG(gk).forEach(a=>(a.abonos||[]).forEach(b=>{const x=M.get(b.id)||{id:b.id,f:b.f,m:0,n:0};x.m+=b.m;x.n++;M.set(b.id,x)}));const H=[...M.values()].sort((a,b)=>b.f.localeCompare(a.f)||b.id.localeCompare(a.id));$('abH').hidden=!H.length;
+  $('abHL').innerHTML=H.map(x=>`<div class="uso"><span>${esc(fdate(x.f))}</span><b>${esc(fmt(x.m))}</b><button type="button" data-aq="${esc(x.id)}" aria-label="Quitar el abono del ${esc(fdate(x.f))}">×</button></div>`).join('')};
+ var openAb=k=>{gk=k;toc=new Set();const G=delG(k);L=G.filter(recibeAbono);if(!G.length)return;$('abT').textContent=(L.length?'Abonar a ':'Abonos de ')+G[0].g;$('abC').hidden=$('abO').hidden=!L.length;$('abX').textContent=L.length?'Cancelar':'Cerrar';$('abM').value='';
+  $('abL').innerHTML=L.map(a=>`<label class="abi"><span>${esc(sinGrupo(a.n,a.g))}<small></small></span><input data-ab="${esc(a.id)}" inputmode="decimal" placeholder="$ 0" autocomplete="off" aria-label="Parte para ${esc(a.n)}"></label>`).join('');
+  L.forEach(a=>liveFmt(inp(a)));hechos();if(L.length)pinta();else $('abR').hidden=true;$('abE').textContent='';openSheet($('abD'))};
+ liveFmt($('abM'));$('abM').addEventListener('input',auto);
+ $('abL').addEventListener('input',e=>{const i=e.target.dataset.ab;if(!i)return;toc.add(i);if(!parse($('abM').value)||toc.size===L.length)$('abM').value=mval(val().reduce((a,b)=>a+b,0));pinta()});
+ $('abX').onclick=()=>closeSheet($('abD'));
+ $('abF').addEventListener('submit',e=>{e.preventDefault();const t=parse($('abM').value),P=val(),sum=P.reduce((a,b)=>a+b,0),x=L.findIndex((a,i)=>P[i]>porReunir(a));
+  if(!(sum>0)){$('abE').textContent='Escribe cuánto quieres abonar.';return}
+  if(x>=0){$('abE').textContent=`A ${sinGrupo(L[x].n,L[x].g)} solo le faltan ${fmt(porReunir(L[x]))}.`;return}
+  if(sum>t){$('abE').textContent=`Repartiste ${fmt(sum)}, más que los ${fmt(t)} del abono.`;return}
+  const old=cfg.metas.slice(),id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);cfg.metas=old.map(a=>{const i=L.findIndex(y=>y.id===a.id);return i>=0&&P[i]>0?conAbono(a,P[i],id):a});
+  closeSheet($('abD'));saveCfg();toast(`Abonaste ${fmt(sum)} a ${L[0].g}`,()=>{cfg.metas=old;saveCfg()})});
+ $('abHL').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(!b)return;const old=cfg.metas.slice();cfg.metas=old.map(a=>sinAbono(a,b.dataset.aq));closeSheet($('abD'));saveCfg();toast('Abono quitado',()=>{cfg.metas=old;saveCfg()})})}
 $('ahX').onclick=()=>closeSheet($('ahD'));
 /* ---------- foto del grupo ---------- */
 // Guarda la foto y comprueba que los datos siguen cabiendo. Si no, la quita.
@@ -1685,7 +1751,7 @@ function openFo(){const F=FO.get(foK);if(!F)return;$('foT').textContent='Foto de
  const fin=e=>{if(e.pointerId!==id)return;id=null;const r=FO.get(foK)?.r;if(r&&(r.x!==a.x||r.y!==a.y))foGuarda(foK,r)};B.addEventListener('pointerup',fin);B.addEventListener('pointercancel',fin)}
 $('foF').addEventListener('submit',e=>{e.preventDefault();closeSheet($('foD'))});
 $('foQ').onclick=()=>{const k=foK,F=FO.get(k);if(!F)return;try{localStorage.removeItem(LSF+k)}catch(e){}FO.delete(k);closeSheet($('foD'));render();toast('Foto quitada',()=>{if(foGuarda(k,F.r)){FO.set(k,F);render()}})};
-$('ahList').addEventListener('click',e=>{const ga=e.target.closest('[data-ga]');if(ga){openAh(null,ga.dataset.ga);return}const fk=e.target.closest('[data-fk]');if(fk){foK=fk.dataset.fk;foN=fk.dataset.fn;FO.has(foK)?openFo():$('foIn').click();return}const b=e.target.closest('[data-ah]');if(!b)return;const a=(cfg.metas||[]).find(x=>x.id===b.dataset.ah);if(a)openAh(a)});
+$('ahList').addEventListener('click',e=>{const gx=e.target.closest('[data-gx]');if(gx){openAb(gx.dataset.gx);return}const ga=e.target.closest('[data-ga]');if(ga){openAh(null,ga.dataset.ga);return}const fk=e.target.closest('[data-fk]');if(fk){foK=fk.dataset.fk;foN=fk.dataset.fn;FO.has(foK)?openFo():$('foIn').click();return}const b=e.target.closest('[data-ah]');if(!b)return;const a=(cfg.metas||[]).find(x=>x.id===b.dataset.ah);if(a)openAh(a)});
 $('uOk').onclick=()=>{const m=parse($('uM').value);if(!(m>0)){$('ahErr').textContent='Escribe cuánto usaste.';return}
  ahEdit.usos.push({m,n:$('uN').value.trim(),f:today()});$('uM').value='';$('uN').value='';$('ahErr').textContent='';drawUsos();
  cfg.metas=(cfg.metas||[]).map(x=>x.id===ahEdit.id?{...x,usos:ahEdit.usos.slice()}:x);saveCfg();toast('Uso registrado')};
@@ -1697,11 +1763,11 @@ $('ahF').addEventListener('submit',e=>{e.preventDefault();
  if(!(m>0)&&!$('ahVe').value){$('ahErr').textContent='Escribe cuánto vas a apartar cada mes, o pon cuándo vence.';return}
  if(!/^\d{4}-\d{2}$/.test(desde)){$('ahErr').textContent='Elige desde qué mes.';return}
  if(hasta&&hasta<desde){$('ahErr').textContent='El mes final no puede ser antes del inicial.';return}
- const o={id:ahEdit?.id||'a'+Date.now().toString(36),n,m,desde,usos:ahEdit?.usos||[]};if(meta>0)o.meta=meta;if(hasta)o.hasta=hasta;if($('ahVe').value)o.vence=$('ahVe').value;{const g=$('ahG').value.trim(),ig=metasVis().find(a=>a.g&&llano(a.g)===llano(g));if(g)o.g=ig?ig.g:g}
+ const o={id:ahEdit?.id||'a'+Date.now().toString(36),n,m,desde,usos:ahEdit?.usos||[]};if(ahEdit?.abonos)o.abonos=ahEdit.abonos;if(meta>0)o.meta=meta;if(hasta)o.hasta=hasta;if($('ahVe').value)o.vence=$('ahVe').value;{const g=$('ahG').value.trim(),ig=metasVis().find(a=>a.g&&llano(a.g)===llano(g));if(g)o.g=ig?ig.g:g}
  const old=ahEdit&&(cfg.metas||[]).find(x=>x.id===ahEdit.id);
  const list=(cfg.metas||[]).filter(x=>x.id!==o.id);list.push(old?changeFrom(old,o,effYm()):o);cfg.metas=list;
  closeSheet($('ahD'));saveCfg();toast(ahEdit?'Ahorro actualizado':'Ahorro creado')});
-$('ahDel').onclick=()=>{const old=(cfg.metas||[]).slice(),id=ahEdit.id;const e=effYm();cfg.metas=old.flatMap(x=>x.id!==id?[x]:x.desde>=e?[]:[{...x,borrado:e}]);closeSheet($('ahD'));saveCfg();toast('Ahorro eliminado',()=>{cfg.metas=old;saveCfg()})};
+$('ahDel').onclick=()=>{const old=(cfg.metas||[]).slice(),id=ahEdit.id;const e=effYm();cfg.metas=old.flatMap(x=>x.id!==id?[x]:x.desde>=e&&!(x.abonos||[]).some(b=>ymOf(b.f)<e)?[]:[{...x,borrado:e}]);closeSheet($('ahD'));saveCfg();toast('Ahorro eliminado',()=>{cfg.metas=old;saveCfg()})};
 $('ych').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(!b)return;goMonth(b.dataset.ym);render()});
 const goYear=k=>{const c=ymOf(today()),y=+view.slice(0,4)+k;let ym=y+'-12';if(ym>c)ym=c;while(ym>y+'-01'){const x=stats(ym);if(x.tot||x.gas)break;ym=shiftYm(ym,-1)}goMonth(ym);render()};
 $('yP').onclick=()=>goYear(-1);$('yN').onclick=()=>goYear(1);
