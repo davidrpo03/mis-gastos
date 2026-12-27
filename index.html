@@ -781,6 +781,13 @@ form>.acts .btn.ghost{background:transparent!important;box-shadow:none!important
 .btn,.rgb,.rgq button,.alert .ac button,.sug button,.gabo{transition:transform .16s var(--ease-out),filter .16s,opacity .2s!important}:is(.btn,.fab2,.rgb,.rgq button,.alert .ac button,.sug button,.gabo):active{transform:scale(.96)!important;filter:brightness(.82)}
 .btn:disabled{background:#2a2f39!important;color:#8a92a0!important;box-shadow:none!important}.fab2:focus-visible,.btn:focus-visible{outline:3px solid #8fc2ff;outline-offset:3px}
 @media(max-width:359px){.btn,form>.acts .btn,form>.acts:has(.del:not([hidden])) .btn{padding-inline:14px}form>.acts .btn{font-size:16px!important}}
+/* ===== barra: la burbuja sigue el dedo ===== */
+.tabs{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tabs::before{inset:1px;border-radius:31px;background:linear-gradient(180deg,rgb(255 255 255/.16),rgb(255 255 255/0) 45%)}
+.tabp{position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 18px)/4);border-radius:26px;background:rgb(255 255 255/.15);box-shadow:inset 0 1px 0 rgb(255 255 255/.3),inset 0 0 0 1px rgb(255 255 255/.08);transform:translateX(calc(var(--i,0)*(100% + 2px)));transition:transform .32s cubic-bezier(.2,.9,.25,1);pointer-events:none}
+.tabs button[aria-current=page]{background:transparent!important;box-shadow:none!important}
+.tabs.ar .tabp{transition:none;background:rgb(255 255 255/.2)}.tabs.ar button:active{transform:none}
+@media(prefers-reduced-motion:reduce){.tabp{transition:none}}
 </style>
 </head>
 <body>
@@ -915,7 +922,7 @@ form>.acts .btn.ghost{background:transparent!important;box-shadow:none!important
  <p class="note" id="store" data-tab="resumen"></p>
 </main>
 
-<nav class="tabs" id="tabs" aria-label="Secciones">
+<nav class="tabs" id="tabs" aria-label="Secciones"><i class="tabp" aria-hidden="true"></i>
  <button data-t="inicio"><svg class="r" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg><svg class="l" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg><span>Inicio</span></button>
  <button data-t="movs"><svg class="r" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M72,104a8,8,0,0,1,8-8h96a8,8,0,0,1,0,16H80A8,8,0,0,1,72,104Zm8,40h96a8,8,0,0,0,0-16H80a8,8,0,0,0,0,16ZM232,56V208a8,8,0,0,1-11.58,7.15L192,200.94l-28.42,14.21a8,8,0,0,1-7.16,0L128,200.94,99.58,215.15a8,8,0,0,1-7.16,0L64,200.94,35.58,215.15A8,8,0,0,1,24,208V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56Zm-16,0H40V195.06l20.42-10.22a8,8,0,0,1,7.16,0L96,199.06l28.42-14.22a8,8,0,0,1,7.16,0L160,199.06l28.42-14.22a8,8,0,0,1,7.16,0L216,195.06Z"/></svg><svg class="l" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V208a8,8,0,0,0,11.58,7.15L64,200.94l28.42,14.21a8,8,0,0,0,7.16,0L128,200.94l28.42,14.21a8,8,0,0,0,7.16,0L192,200.94l28.42,14.21A8,8,0,0,0,232,208V56A16,16,0,0,0,216,40ZM176,144H80a8,8,0,0,1,0-16h96a8,8,0,0,1,0,16Zm0-32H80a8,8,0,0,1,0-16h96a8,8,0,0,1,0,16Z"/></svg><span>Movimientos</span></button>
  <button data-t="ahorros"><svg class="r" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M192,116a12,12,0,1,1-12-12A12,12,0,0,1,192,116ZM152,64H112a8,8,0,0,0,0,16h40a8,8,0,0,0,0-16Zm96,48v32a24,24,0,0,1-24,24h-2.36l-16.21,45.38A16,16,0,0,1,190.36,224H177.64a16,16,0,0,1-15.07-10.62L160.65,208h-57.3l-1.92,5.38A16,16,0,0,1,86.36,224H73.64a16,16,0,0,1-15.07-10.62L46,178.22a87.69,87.69,0,0,1-21.44-48.38A16,16,0,0,0,16,144a8,8,0,0,1-16,0,32,32,0,0,1,24.28-31A88.12,88.12,0,0,1,112,32H216a8,8,0,0,1,0,16H194.61a87.93,87.93,0,0,1,30.17,37c.43,1,.85,2,1.25,3A24,24,0,0,1,248,112Zm-16,0a8,8,0,0,0-8-8h-3.66a8,8,0,0,1-7.64-5.6A71.9,71.9,0,0,0,144,48H112A72,72,0,0,0,58.91,168.64a8,8,0,0,1,1.64,2.71L73.64,208H86.36l3.82-10.69A8,8,0,0,1,97.71,192h68.58a8,8,0,0,1,7.53,5.31L177.64,208h12.72l18.11-50.69A8,8,0,0,1,216,152h8a8,8,0,0,0,8-8Z"/></svg><svg class="l" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M226,88.08c-.4-1-.82-2-1.25-3a87.93,87.93,0,0,0-30.17-37H216a8,8,0,0,0,0-16H112a88.12,88.12,0,0,0-87.72,81A32,32,0,0,0,0,144a8,8,0,0,0,16,0,16,16,0,0,1,8.57-14.16A87.69,87.69,0,0,0,46,178.22l12.56,35.16A16,16,0,0,0,73.64,224H86.36a16,16,0,0,0,15.07-10.62l1.92-5.38h57.3l1.92,5.38A16,16,0,0,0,177.64,224h12.72a16,16,0,0,0,15.07-10.62L221.64,168H224a24,24,0,0,0,24-24V112A24,24,0,0,0,226,88.08ZM152,72H112a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Zm28,56a12,12,0,1,1,12-12A12,12,0,0,1,180,128Z"/></svg><span>Ahorros</span></button>
@@ -2043,11 +2050,25 @@ $('rgX').onclick=()=>{rgClear();render()};
 
 /* ---------- pestañas ---------- */
 let tab='inicio';
+const tabB=[...document.querySelectorAll('#tabs [data-t]')];
+function tabMarca(t){tabB.forEach(b=>b.toggleAttribute('aria-current',false)||b.dataset.t===t&&b.setAttribute('aria-current','page'))}
 function setTab(t,anim){tab=t;document.body.dataset.tab=t;try{localStorage.setItem('misgastos.tab',t)}catch(e){}
- document.querySelectorAll('#tabs [data-t]').forEach(b=>b.toggleAttribute('aria-current',false)||b.dataset.t===t&&b.setAttribute('aria-current','page'));
+ tabMarca(t);$('tabs').style.setProperty('--i',tabB.findIndex(b=>b.dataset.t===t));
  if(anim){scrollTo(0,0);const m=document.querySelector('main');if(!RM){m.classList.remove('tabin');void m.offsetWidth;m.classList.add('tabin')}}}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t===tab){scrollTo({top:0,behavior:RM?'auto':'smooth'});return}setTab(b.dataset.t,true)});
 setTab(tab);
+// Deslizar sobre la barra: la burbuja sigue el dedo y, al soltar, abre la opción donde quedó.
+{const N=$('tabs');let p=null,fin=-1e4;
+ const i0=()=>tabB.findIndex(b=>b.dataset.t===tab);
+ N.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;const r=tabB.map(b=>b.getBoundingClientRect().left);p={x:e.clientX,y:e.clientY,id:e.pointerId,on:false,c:r[1]-r[0],i:i0(),k:i0()}});
+ N.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const dx=e.clientX-p.x,a=Math.abs(dx),dy=Math.abs(e.clientY-p.y);
+  if(!p.on){if(dy>12&&dy>a){p=null;return}if(a<8||a<dy)return;p.on=true;N.classList.add('ar');try{N.setPointerCapture(p.id)}catch(_){}}
+  const u=tabB.length-1,v=p.i+dx/p.c;N.style.setProperty('--i',(v<0?Math.max(-.06,v*.12):v>u?u+Math.min(.06,(v-u)*.12):v).toFixed(3));
+  p.k=Math.max(0,Math.min(u,p.i+Math.sign(dx)*Math.max(Math.round(a/p.c),a>26?1:0)));tabMarca(tabB[p.k].dataset.t)});
+ const suelta=e=>{if(!p||e.pointerId!==p.id)return;const q=p;p=null;if(!q.on)return;fin=performance.now();N.classList.remove('ar');
+  if(e.type==='pointercancel'||q.k===q.i)setTab(tab);else setTab(tabB[q.k].dataset.t,true)};
+ N.addEventListener('pointerup',suelta);N.addEventListener('pointercancel',suelta);
+ N.addEventListener('click',e=>{if(performance.now()-fin<350){e.preventDefault();e.stopPropagation()}},true)}
 
 /* ---------- navegación y avisos ---------- */
 const swap=k=>{const m=document.querySelector('main');if(RM)return;m.style.setProperty('--sx',k*-24+'px');m.classList.remove('swap');void m.offsetWidth;m.classList.add('swap')};
