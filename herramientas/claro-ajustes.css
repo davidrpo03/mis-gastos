@@ -1,0 +1,44 @@
+/* Retoques a mano del modo claro. claro.py los pega al final, ya con el selector puesto. */
+:root{color-scheme:light;--piso:#f1f3f7;--ink:#161b26;--mute:#5b6474;--sep:#e0e4eb;--glass-hi:inset 0 0 0 1px rgb(22 30 48/.09);--glass-sh:0 1px 3px rgb(22 30 48/.08)}
+.card,.sum,.dc,.grp,.ahc{box-shadow:0 1px 2px rgb(22 30 48/.04)!important}
+/* Botones de vidrio: blancos, sin brillo gris arriba */
+.btn.ghost,.rgb,.rgq button,.alert .ac button.l,.catrow button:not(.del),.btn.ghost:disabled{background:#fff!important;color:var(--ink)!important}
+.btn.acc,.fab2,.alert .ac button:not(.l),.fxr .pay{background:linear-gradient(180deg,#2f7fe6,#1262cf)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.3),0 6px 18px rgb(18 98 207/.26)!important}
+.btn::after,.fab2::after,.rgb::after,.alert .ac button::after{display:none}
+.alert .ac button:not(.l),.sug button,#abOk,#abAll,#uOk,#ncOk{background:#dfebfc!important;color:#1259b8!important;box-shadow:none!important}
+.seg{background:#e6e9ef!important;box-shadow:none!important}
+.seg button{color:#4c5565!important}
+.seg button[aria-pressed=true]{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 4px rgb(22 30 48/.16)!important}
+.hoy2 .daily{background:#eceff4!important}
+.hoy2 .dc[aria-pressed=true]{background:#fff!important;box-shadow:0 1px 4px rgb(22 30 48/.14)!important}
+.tabs{background:rgb(255 255 255/.92)!important;box-shadow:inset 0 0 0 1px rgb(22 30 48/.08),0 10px 30px rgb(22 30 48/.16)!important}
+.tabs button{color:#5b6474!important}
+.tabs button[aria-current=page],.tabs button[aria-current=page] svg{color:var(--ink)!important}
+/* Gráficas: los colores de relleno pueden ser más vivos que los de texto */
+.ribbon i.o,.hoy2 .tbar span.hot,.rbar span.hot,.meter span.hot,.wch i.o{background:#f0a12b!important}
+.ribbon i.z{background:#d3d9e3}.ribbon i.f{background:#e3e7ee}
+.ych .s{background:#35b27c}.ych .x{background:#e2574c}
+.tbar,.hoy2 .tbar,.rbar,.gfl .b,.meter{background:#e4e8ef!important}
+.rng input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#2f7fe6 var(--p,0%),#dfe4ec var(--p,0%))}
+.rng input::-moz-range-track{background:linear-gradient(90deg,#2f7fe6 var(--p,0%),#dfe4ec var(--p,0%))}
+.rng input::-webkit-slider-thumb{background:#fff;box-shadow:0 1px 6px rgb(22 30 48/.32)}
+.rng input::-moz-range-thumb{background:#fff;box-shadow:0 1px 6px rgb(22 30 48/.32)}
+.bur,.bur.on{color:#fff!important}
+.chips input:checked+.c .ic{color:#fff!important}
+#toast{background:#1b2130;color:#fff}#toast button{color:#8fc2ff}
+.sw2{background:#cfd5df!important}.sw2::after{background:#fff}.sw2:checked{background:#2fa56b!important}
+.vuela{color:var(--ink);text-shadow:0 1px 12px rgb(255 255 255/.9)}
+dialog::backdrop{background:rgb(22 30 48/.38)}
+.lpv{background:rgb(22 30 48/.3)}.lpv .mv{background:#fff!important}
+.oka{background:rgb(255 255 255/.72)}.oka svg{stroke:#fff}
+/* Sobre la foto el texto sigue blanco: el degradado de abajo es oscuro en los dos modos */
+.gfo::after{background:linear-gradient(transparent,rgb(13 15 19/.72))}
+.gfo .t,.gfo .t b{color:#fff}.gfo .t small{color:#e3e6ec}.gfo .t{text-shadow:0 1px 10px rgb(0 0 0/.7)}
+#moS .gr input[type=radio]{box-shadow:inset 0 0 0 2px #a5aebd!important}
+input::placeholder,textarea::placeholder{color:#6d7686}
+.rings circle[opacity]{opacity:.22}
+.tabs::before{display:none}
+.tabp{background:rgb(22 30 48/.08);box-shadow:none}.tabs.ar .tabp{background:rgb(22 30 48/.12)}
+.cd.fu{opacity:1!important}
+.okb svg{stroke:#fff}
+.dots i:not(.on){background:#cdd4df}
