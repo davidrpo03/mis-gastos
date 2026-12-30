@@ -821,6 +821,12 @@ form>.acts .btn.ghost{background:transparent!important;box-shadow:none!important
 .rng input:active::-webkit-slider-thumb{box-shadow:0 2px 8px rgb(0 0 0/.45),0 0 0 11px rgb(59 147 247/.28)}.rng input:focus-visible{outline:none!important}.rng input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #0f1216,0 0 0 6px #8fc2ff}
 #abF>.acts{position:sticky;bottom:0;z-index:5;background:#13161b;margin-inline:-4px;padding:12px 4px max(10px,env(safe-area-inset-bottom));box-shadow:0 -14px 16px -4px #13161b}#abF>.acts:has(.acc[hidden]){position:static;box-shadow:none}
 .rng .lim{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:-4px;font-variant-numeric:tabular-nums}
+/* ===== aviso que entra y sale, y respuesta al toque ===== */
+#toast{opacity:0;transform:translate(-50%,calc(100% + 8px));pointer-events:none;transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}
+#toast.v{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}
+:is(#ojo,#catM,#yP,#yN,#smP,#smN,.gomo,.gadd,.fxadd,.cd,.smx,.mob,.stb,.ych button){transition:transform 160ms var(--ease-out)}
+:is(.gomo,.gadd,.fxadd,#catM,.smx):active{transform:scale(.98)}:is(#yP,#yN,#smP,#smN,.cd,.mob,.stb,.ych button):active{transform:scale(.95)}#ojo:active{transform:scale(.88)}:is(.gomo,.gadd,.fxadd,#catM,.smx,.stb,.ych button):active{opacity:.75}
+@media(prefers-reduced-motion:reduce){#toast,#toast.v{transform:translate(-50%,0)}:is(#ojo,#catM,#yP,#yN,#smP,#smN,.gomo,.gadd,.fxadd,.cd,.smx,.mob,.stb,.ych button):active{transform:none;opacity:.7}}
 </style>
 </head>
 <body>
@@ -1356,7 +1362,7 @@ const dispH=v=>esc(fmt(v)).replace('$','<i>$</i>');
 const altos=()=>[...$('ribbon').children].map(i=>i.style.getPropertyValue('--h'));
 const foto=()=>ult&&{...ult,h:altos()};
 function mover(a){const b=ult;if(RM||document.hidden||tab!=='inicio'||!a||!b||a.view!==b.view)return;
- const tk=pinta,DUR=850,esp=espera||(document.querySelector('dialog[open]')?200:0),ini=performance.now()+esp,va=(x,y,k)=>k===1?y:x+(y-x)*k;
+ const tk=pinta,DUR=espera?420:600,esp=espera||(document.querySelector('dialog[open]')?200:0),ini=performance.now()+esp,va=(x,y,k)=>k===1?y:x+(y-x)*k;
  const pon=k=>{$('disp').innerHTML=dispH(va(a.disp,b.disp,k));if(a.hoy!==null&&b.hoy!==null)$('hoyN').textContent=fmt(va(a.hoy,b.hoy,k))};
  altos().forEach((h,i)=>{if(a.h[i]&&a.h[i]!==h)$('ribbon').children[i].animate([{height:a.h[i]},{height:h}],{duration:DUR,delay:esp,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'})});
  if(a.disp===b.disp&&a.hoy===b.hoy)return;
@@ -1821,18 +1827,18 @@ $('dlg').addEventListener('close',()=>$('dlg').classList.remove('mor'));
 $('fX').onclick=()=>closeSheet($('dlg'));
 liveFmt($('fM'));$('fM').addEventListener('input',montoVivo);$('fF').addEventListener('input',montoVivo);liveFmt($('sP'));liveFmt($('sIn'));
 // El gasto se guarda de una vez; el botón se encoge, se abre en verde con el chulo y la ventana se cierra.
-let guardando=null;const CHU=460;
+let guardando=null;const CHU=300;
 function chulo(){const d=$('dlg'),b=$('fOk');if(RM)return f=>{closeSheet(d);f()};
  const w=b.offsetWidth,h=b.offsetHeight,x=document.createElement('span'),R=h/2+'px';x.className='okb';x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Listo</span>';b.append(x);
- const L=[b.animate([{clipPath:`inset(0 0 0 0 round ${R})`},{clipPath:`inset(0 ${(w-h)/2}px 0 ${(w-h)/2}px round ${R})`,offset:.38,easing:'cubic-bezier(.3,1.35,.5,1)'},{clipPath:`inset(0 0 0 0 round ${R})`}],{duration:380,easing:'ease-in'}),x.animate([{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.5},{opacity:1}],{duration:300}),x.firstChild.firstChild.animate([{strokeDashoffset:22},{strokeDashoffset:0}],{duration:230,delay:120,fill:'both',easing:'ease-out'}),x.lastChild.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:200,delay:180,fill:'both'})];
+ const L=[b.animate([{clipPath:`inset(0 0 0 0 round ${R})`},{clipPath:`inset(0 ${(w-h)/2}px 0 ${(w-h)/2}px round ${R})`,offset:.38,easing:'cubic-bezier(.3,1.35,.5,1)'},{clipPath:`inset(0 0 0 0 round ${R})`}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'}),x.animate([{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.5},{opacity:1}],{duration:190}),x.firstChild.firstChild.animate([{strokeDashoffset:22},{strokeDashoffset:0}],{duration:170,delay:80,fill:'both',easing:'ease-out'}),x.lastChild.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:140,delay:100,fill:'both',easing:'cubic-bezier(.23,1,.32,1)'})];
  const g=guardando={};d.querySelector('form').style.pointerEvents='none';let f=null;const ya=()=>{if(guardando!==g)return;guardando=null;d.querySelector('form').style.pointerEvents='';L.forEach(a=>a.cancel());x.remove();d.removeEventListener('close',ya);if(f)f()};
  d.addEventListener('close',ya);setTimeout(()=>{if(guardando===g){closeSheet(d);if(f)f();f=null}},CHU);return q=>{f=q}}
 // El monto vuela hasta el número que va a cambiar, si ese número está a la vista. Al llegar, el número cuenta.
 function vuelo(o){if(RM||tab!=='inicio'||ymOf(o.f)!==view)return null;const ve=e=>{const q=e.getBoundingClientRect();return e.offsetParent&&q.top>56&&q.bottom<innerHeight-90?q:null},hoy=o.t==='g'&&o.f===today()&&ult&&ult.hoy>0;
- const T=hoy&&ve($('hoyN'))?$('hoyN'):ve($('disp'))?$('disp'):null;if(!T)return null;const de=$('fM').getBoundingClientRect(),SAL=CHU+20,DUR=640;
- return{t:SAL+DUR-60,va(){setTimeout(()=>{const g=document.createRange(),cs=getComputedStyle($('fM'));g.selectNodeContents(T);const a=g.getBoundingClientRect(),v=document.createElement('div');v.className='vuela';v.popover='manual';v.setAttribute('aria-hidden','true');v.textContent=(o.t==='g'?'−':'+')+' '+fmt(o.m);v.style.fontSize=cs.fontSize;document.body.append(v);if(v.showPopover)v.showPopover();
+ const T=hoy&&ve($('hoyN'))?$('hoyN'):ve($('disp'))?$('disp'):null;if(!T)return null;const de=$('fM').getBoundingClientRect(),SAL=CHU,DUR=420;
+ return{t:SAL+DUR-80,va(){setTimeout(()=>{const g=document.createRange(),cs=getComputedStyle($('fM'));g.selectNodeContents(T);const a=g.getBoundingClientRect(),v=document.createElement('div');v.className='vuela';v.popover='manual';v.setAttribute('aria-hidden','true');v.textContent=(o.t==='g'?'−':'+')+' '+fmt(o.m);v.style.fontSize=cs.fontSize;document.body.append(v);if(v.showPopover)v.showPopover();
   const w=v.offsetWidth,h=v.offsetHeight,x0=de.left+de.width/2-w/2,y0=de.top+de.height/2-h/2,dx=a.left+a.width/2-w/2-x0,dy=a.top+a.height/2-h/2-y0;v.style.left=x0+'px';v.style.top=y0+'px';
-  v.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.5}px,${dy*.5-(dy>0?50:20)}px) scale(.8)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:.25}],{duration:DUR,easing:'cubic-bezier(.45,0,.3,1)',fill:'both'}).onfinish=()=>{v.remove();T.animate([{transform:'none',transformOrigin:'0 50%'},{transform:'scale(1.07)',transformOrigin:'0 50%',offset:.35},{transform:'none',transformOrigin:'0 50%'}],{duration:340,easing:'ease-out'})}},SAL)}}}
+  v.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.5}px,${dy*.5-(dy>0?50:20)}px) scale(.8)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:.25}],{duration:DUR,easing:'cubic-bezier(.77,0,.175,1)',fill:'both'}).onfinish=()=>{v.remove();T.animate([{transform:'none',transformOrigin:'0 50%'},{transform:'scale(1.07)',transformOrigin:'0 50%',offset:.35},{transform:'none',transformOrigin:'0 50%'}],{duration:240,easing:'ease-out'})}},SAL)}}}
 $('frm').addEventListener('submit',e=>{e.preventDefault();
  const m=parse($('fM').value);if(!(m>0)){falla('fErr','fM','Escribe un monto mayor que cero.');return}
  const f=$('fF').value||today();const tq=gasLee(f,edit?.id);if(!tq)return;
@@ -2372,12 +2378,16 @@ $('next').onclick=()=>{goMonth(shiftYm(view,1));render();swap(1)};
  B.addEventListener('click',e=>{if(performance.now()-fin0<350){e.preventDefault();e.stopPropagation()}},true)}
 let tT,undoFn;
 function toast(t,undo,label){if(saveFail){tHide();return}
- const T=$('toast'),en=[...document.querySelectorAll('dialog[open]:not(.closing)')].pop()||document.body;if(T.parentNode!==en){tHide();en.append(T)}
- $('tMsg').textContent=t;undoFn=undo;$('tUndo').textContent=label||'Deshacer';$('tUndo').hidden=!undo;T.hidden=false;if(T.showPopover&&!T.matches(':popover-open'))T.showPopover();clearTimeout(tT);tT=setTimeout(tHide,undo?6000:3200)}
-function tHide(){const T=$('toast');if(T.hidePopover&&T.matches(':popover-open'))T.hidePopover();T.hidden=true}
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{const T=$('toast');if(T.parentNode!==d)return;const v=!T.hidden;tHide();document.body.append(T);if(v){T.hidden=false;if(T.showPopover)T.showPopover()}}));
+ const T=$('toast'),en=[...document.querySelectorAll('dialog[open]:not(.closing)')].pop()||document.body;if(T.parentNode!==en){tHide(1);en.append(T)}clearTimeout(tS);
+ $('tMsg').textContent=t;undoFn=undo;$('tUndo').textContent=label||'Deshacer';$('tUndo').hidden=!undo;T.hidden=false;if(T.showPopover&&!T.matches(':popover-open'))T.showPopover();T.offsetWidth;T.classList.add('v');clearTimeout(tT);tT=setTimeout(()=>tHide(),undo?6000:3200)}
+// Sale por donde entró; con un aviso nuevo a mitad de camino, vuelve desde donde va.
+let tS=0;
+function tHide(ya){const T=$('toast');clearTimeout(tS);clearTimeout(tT);T.classList.remove('v');if(!ya&&!T.hidden){tS=setTimeout(()=>tHide(1),RM?0:180);return}if(T.hidePopover&&T.matches(':popover-open'))T.hidePopover();T.hidden=true}
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{const T=$('toast');if(T.parentNode!==d)return;const v=T.classList.contains('v');if(!v){tHide(1);document.body.append(T);return}if(T.hidePopover&&T.matches(':popover-open'))T.hidePopover();T.style.transition='none';document.body.append(T);if(T.showPopover)T.showPopover();T.offsetWidth;T.style.transition=''}));
 $('seBk').onclick=()=>saveBackup();$('seRe').onclick=()=>{if(lsSave())toast('Ya quedó guardado')};
-$('tUndo').onclick=()=>{tHide();undoFn&&undoFn()};
+$('tUndo').onclick=()=>{const f=undoFn;undoFn=null;tHide();f&&f()};
+// iOS solo muestra el estado presionado si la página escucha el toque.
+document.addEventListener('touchstart',()=>{},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 
 $('mes').textContent=monthLabel(view);
